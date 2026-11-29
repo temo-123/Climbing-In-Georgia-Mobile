@@ -8,7 +8,7 @@ import api, { corsUrl, API_BASE_URL } from '../../../utils/api';
 import { useLocale } from '../../../utils/LocaleContext';
 import { saveMassiveData, loadMassiveData } from '../../../utils/offlineStorage';
 import { useRefetchOnReconnect } from '../../../utils/useRefetchOnReconnect';
-import EmbedBlock from '../../EmbedBlock';
+import WeatherWidget from '../../WeatherWidget';
 import HtmlContent from '../../HtmlContent';
 import MapPanel from '../../map/MapPanel';
 import { summitFeatures } from '../../../utils/mapSources';
@@ -87,7 +87,7 @@ export default function MountMassifCard({ articleId }) {
       case 'season': return html(ld.best_time);
       case 'getting': return html(ld.how_get);
       case 'gear': return html(ld.what_need);
-      case 'weather': return <EmbedBlock html={gd.weather} height={220} padding={64} type="weather" />;
+      case 'weather': return <WeatherWidget html={gd.weather} padding={64} />;
       case 'map':
         return <View style={styles.mapWrap}><MapPanel html={hasGoogleMap ? gd.map : null} summits={content?.summits} title={ld.title} /></View>;
       default: return null;

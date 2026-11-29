@@ -2,7 +2,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { logScreenView } from '../utils/analytics';
+import { trackRoute } from '../utils/analytics';
 
 import indoor_page from '../screens/article_pages/indoor_gym_page';
 import outdoor_page from '../screens/article_pages/outdoor_spot_page';
@@ -74,13 +74,18 @@ export const Navigation = () => {
       ref={navigationRef}
       theme={navTheme}
       onReady={() => {
-        routeNameRef.current = navigationRef.getCurrentRoute()?.name;
+        const route = navigationRef.getCurrentRoute();
+        routeNameRef.current = route?.key;
+        trackRoute(route);
       }}
+      // Keyed by route key, not name: opening another article from an
+      // article page is a new screen view. Detail pages are logged with
+      // their title (utils/analytics.js → useScreenTitle).
       onStateChange={() => {
-        const current = navigationRef.getCurrentRoute()?.name;
-        if (current && current !== routeNameRef.current) {
-          logScreenView(current);
-          routeNameRef.current = current;
+        const route = navigationRef.getCurrentRoute();
+        if (route && route.key !== routeNameRef.current) {
+          routeNameRef.current = route.key;
+          trackRoute(route);
         }
       }}
     >

@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import api, { corsUrl, imgUri, API_BASE_URL, IMG_BASES } from './api';
 import { downloadImages, clearImageCache } from './imageCache';
+import { prefetchMapFeatures } from './mapSources';
 
 export const OFFLINE_KEYS = {
   outdoor:      '@offline_outdoor',
@@ -155,7 +156,8 @@ function buildArticleConfigs(locale) {
 // recently viewed) is deliberately not in here.
 const GUIDE_CACHE_PREFIXES = [
   '@offline_', '@article_', '@sectors_', '@spot_rocks_images_', '@route_images_',
-  '@massive_', '@outdoor_by_region_', '@mount_routes_by_massif_', '@summit_', '@regions_',
+  '@massive_', '@outdoor_by_region_', '@mount_routes_by_massif_', '@summits_by_mount_', '@summit_', '@regions_',
+  '@kml_',
 ];
 
 // "Remove offline data" (OfflineDataStatus): the phone goes back to loading
@@ -260,6 +262,16 @@ export async function loadMountRoutesByMassifData(locale) {
   return loadOfflineData(`@mount_routes_by_massif_${locale}`);
 }
 
+// Summits grouped by massif (summit/list_by_mount/{lang}) — the summit
+// list's massif grouping while offline.
+export async function saveSummitsByMountData(locale, data) {
+  await saveOfflineData(`@summits_by_mount_${locale}`, data);
+}
+
+export async function loadSummitsByMountData(locale) {
+  return loadOfflineData(`@summits_by_mount_${locale}`);
+}
+
 // --- Summit detail/routes/ascents cache ---
 // Summit list itself is cached under OFFLINE_KEYS.summits by the generic list
 // download below — these are per-summit, cached separately since summits use
@@ -322,6 +334,23 @@ function collectSectorImageUrls(sectorsData) {
 
 // --- Bulk download (locale-aware) ---
 
+// Every Google map field (`map: "<iframe …google…>"`) anywhere in these API
+// answers — list items, region / massif groups, site data.
+function collectMapFields(values) {
+  const out = [];
+  const walk = (v, depth) => {
+    if (!v || depth > 6) return;
+    if (Array.isArray(v)) { v.forEach((x) => walk(x, depth + 1)); return; }
+    if (typeof v !== 'object') return;
+    for (const [k, x] of Object.entries(v)) {
+      if (k === 'map' && typeof x === 'string' && /google\./i.test(x)) out.push(x);
+      else if (x && typeof x === 'object') walk(x, depth + 1);
+    }
+  };
+  walk(values, 0);
+  return out;
+}
+
 export async function downloadAllData(locale = 'en', onProgress) {
   let listCompleted = 0;
   let listFailed = 0;
@@ -383,7 +412,9 @@ export async function downloadAllData(locale = 'en', onProgress) {
   const GROUPED_ENDPOINTS = [
     { label: 'Outdoor by Region', url: `${API_BASE_URL}/get_outdoor/get_spots_by_regions/${locale}`, save: saveOutdoorByRegionData },
     { label: 'Mount Routes by Massif', url: `${API_BASE_URL}/get_mount_route/get_mount_routes_by_maunt/${locale}`, save: saveMountRoutesByMassifData },
+    { label: 'Summits by Massif', url: `${API_BASE_URL}/summit/list_by_mount/${locale}`, save: saveSummitsByMountData },
   ];
+  const groupedData = [];
   for (const ep of GROUPED_ENDPOINTS) {
     if (onProgress) onProgress({ currentLabel: ep.label, phase: 'grouped_lists' });
     try {
@@ -391,6 +422,7 @@ export async function downloadAllData(locale = 'en', onProgress) {
         (signal) => api.get(corsUrl(ep.url), { signal }), 20000, ep.label,
       );
       await ep.save(locale, data);
+      groupedData.push(data);
       groupedListsCompleted++;
     } catch (err) {
       groupedListsFailed++;
@@ -595,6 +627,18 @@ export async function downloadAllData(locale = 'en', onProgress) {
     }
   }
 
+  // Phase 2.8: OpenStreetMap pins for offline maps — every `map` field
+  // (articles, events, regions, massifs, the site's home map) whose Google
+  // My Map pins get stored by utils/mapSources.js. Map tiles are NOT
+  // downloaded (OpenStreetMap / Esri terms forbid bulk prefetching).
+  let mapsCompleted = 0;
+  try {
+    if (onProgress) onProgress({ currentLabel: 'Map pins', phase: 'maps' });
+    mapsCompleted = await prefetchMapFeatures(collectMapFields([...Object.values(cachedLists), ...groupedData]));
+  } catch (err) {
+    debugErrors.push({ phase: 'maps', label: 'Map pins', message: err?.message });
+  }
+
   // Phase 3: Download images to device filesystem
   const uniqueUrls = [...new Set(allImageUrls.filter(Boolean))];
   if (uniqueUrls.length > 0) {
@@ -626,6 +670,7 @@ export async function downloadAllData(locale = 'en', onProgress) {
     summitRoutesCompleted, summitRoutesFailed,
     summitAscentsCompleted, summitAscentsFailed,
     imagesCompleted,
+    mapsCompleted,
     completed: totalCompleted,
     failed: listFailed + articleFailed + sectorsFailed + spotRocksImagesFailed + massiveFailed
       + routeImagesFailed + groupedListsFailed + summitsFailed + summitRoutesFailed + summitAscentsFailed,

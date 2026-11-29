@@ -13,6 +13,7 @@ import { composeGeneralInfo } from "../../utils/generalInfo";
 import CachedImage from "../../components/CachedImage";
 import HtmlContent from "../../components/HtmlContent";
 import MapPanel from "../../components/map/MapPanel";
+import { useScreenTitle } from "../../utils/analytics";
 import Preloader from "../../components/Preloader";
 import OfflineError from "../../components/OfflineError";
 import PageFooter from "../../components/PageFooter";
@@ -67,6 +68,7 @@ export default function EventPage({ route }) {
 
   const ev = data?.global_event || {};
   const le = data?.locale_event || {};
+  useScreenTitle(le.title);
   const more = useMemo(() => others
     .filter((o) => o?.global_event && o.global_event.id !== ev.id && eventStatus(o.global_event).key !== 'finished')
     .sort((a, b) => (toDate(a.global_event.start_data) || 0) - (toDate(b.global_event.start_data) || 0))
@@ -111,7 +113,11 @@ export default function EventPage({ route }) {
 
       {!!ev.map && (/<iframe/i.test(ev.map) ? (
         <ArticleSection title={t('site.guide.events.see_map')} icon={faLocationDot}>
-          <MapPanel html={ev.map} title={le.title} />
+          <MapPanel
+            html={ev.map}
+            title={le.title}
+            self={{ title: le.title, image: imgUri(IMG_BASE, ev.image, ev.updated_at), urlTitle: ev.url_title, category: 'event' }}
+          />
         </ArticleSection>
       ) : (
         <Chip icon={faLocationDot} label={ev.map} style={styles.place} />

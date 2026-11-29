@@ -3,7 +3,7 @@
     "name": "Climb Georgia",
     "slug": "climbing-in-georgia-mobile",
     "scheme": "climbinggeorgia",
-    "version": "2.0.34",
+    "version": "2.0.35",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -17,7 +17,7 @@
       "supportsTablet": false,
       "icon": "./assets/icon-ios-1024.png",
       "bundleIdentifier": "ge.climbing.app",
-      "buildNumber": "34",
+      "buildNumber": "35",
       "googleServicesFile": "./GoogleService-Info.plist",
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "Used to choose a photo for your ascent or your profile picture.",
@@ -28,7 +28,7 @@
         ],
         "CFBundleDevelopmentRegion": "en",
         "ITSAppUsesNonExemptEncryption": false,
-        "NSLocationWhenInUseUsageDescription": "Used only while recording a summit ascent, to verify you reached the summit."
+        "NSLocationWhenInUseUsageDescription": "Used to show where you are on the map, and while recording a summit ascent to verify you reached the summit."
       }
     },
     "android": {
@@ -38,7 +38,7 @@
       },
       "package": "ge.climbing.app",
       "googleServicesFile": "./google-services.json",
-      "versionCode": 34,
+      "versionCode": 35,
       "permissions": [
         "android.permission.INTERNET",
         "android.permission.ACCESS_NETWORK_STATE",
@@ -87,7 +87,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Used only while recording a summit ascent, to verify you reached the summit.",
+          "locationWhenInUsePermission": "Used to show where you are on the map, and while recording a summit ascent to verify you reached the summit.",
           "isAndroidBackgroundLocationEnabled": false,
           "isIosBackgroundLocationEnabled": false
         }

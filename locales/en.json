@@ -119,7 +119,8 @@
     "summits": "Summit Tracker",
     "about_us": "About us",
     "lead": "Sport climbing, ice, mountaineering and gyms — a guidebook made by climbers, for climbers.",
-    "find_crag": "Find a crag"
+    "find_crag": "Find a crag",
+    "about_lead": "Who we are and how to reach us"
   },
   "routes_tab": {
     "no_routes": "No routes",
@@ -375,7 +376,8 @@
     "discard_confirm_title": "Discard this ascent?",
     "discard_confirm_message": "This ascent hasn't been uploaded yet. Removing it here deletes it from your device permanently — it will not be saved on the server.",
     "queued_on": "Queued {{date}}",
-    "login_required": "Log in to record your summit ascent."
+    "login_required": "Log in to record your summit ascent.",
+    "all_on_map": "All summits on the map"
   },
   "donation": {
     "support_button": "Support Us",
@@ -623,6 +625,35 @@
     "open_google": "Open in Google Maps",
     "close": "Close",
     "read_more": "Read more",
-    "show_less": "Show less"
+    "show_less": "Show less",
+    "home_title": "Climbing map of Georgia",
+    "home_open": "Open map",
+    "home_lead": "All climbing regions and crags on one map. Tap a pin to see the area.",
+    "offline_note": "Offline — only map areas you've opened before have a background",
+    "google_offline_title": "Google Map needs the internet",
+    "google_offline": "Google Map isn't available in offline mode. OpenStreetMap works offline with all the pins.",
+    "use_osm": "Open OpenStreetMap",
+    "tap_to_explore": "Tap to zoom & explore",
+    "my_location": "My location",
+    "location_denied": "Allow location access to see where you are on the map.",
+    "location_failed": "Couldn't get your location. Try again outside.",
+    "legend": "Legend",
+    "cat_crag": "Crags",
+    "cat_ice": "Ice climbing",
+    "cat_gym": "Climbing gyms",
+    "cat_mountain": "Mountain routes",
+    "cat_summit": "Summits",
+    "cat_event": "Events",
+    "cat_parking": "Parking",
+    "cat_transport": "Bus & transport",
+    "cat_stay": "Camps & huts",
+    "cat_food": "Food & drinks",
+    "cat_shop": "Shops",
+    "cat_water": "Water",
+    "cat_place": "Other places",
+    "distance_from_you": "{{d}} from you"
+  },
+  "weather": {
+    "full_forecast": "Full forecast"
   }
 }

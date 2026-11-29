@@ -5,23 +5,39 @@ import { useTranslation } from 'react-i18next';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import { faXmark, faArrowUpRightFromSquare, faMountain, faMap, faMapLocationDot } from '@fortawesome/free-solid-svg-icons';
 import Segmented from '../ui/Segmented';
+import ChoiceChips from '../ui/ChoiceChips';
+import { mapSrc, googleOpenUrl } from '../../utils/mapSources';
 import GoogleMapEmbed from './GoogleMapEmbed';
 import OsmMap from './OsmMap';
 import { useMapData, useOpenFeature } from './useMapData';
+import { useNetwork } from '../../utils/NetworkContext';
 import { COLORS, FONTS, RADII } from '../../assets/styles/styles';
 
 // Full-screen map: the website's region / massif map modal (StackModal
 // with the Google embed, plus the Google Map / OpenStreetMap switch of
 // MountSummitsMapModal). Takes the same props as MapPanel; `initialKind`
-// picks the tab it opens on. Massifs list their summits under the map.
-export default function MapModal({ visible, onClose, title, html, summits, mountId, initialKind }) {
+// picks the tab it opens on (region maps: OpenStreetMap, article maps:
+// Google). Massifs list their summits under the map.
+// `sources` = [{ key, label, html }] (several maps at once): the
+// OpenStreetMap tab merges every source, the Google tab shows one at a time
+// with chips to switch. `matchTitles` also matches unlinked pins to
+// articles by name (see useMapData).
+// `autoLocate` starts "My location" as soon as the OpenStreetMap has loaded.
+export default function MapModal({ visible, onClose, title, html, sources, summits, mountId, self, matchTitles, initialKind, autoLocate }) {
   const { t } = useTranslation();
+  const { isOffline } = useNetwork();
   const insets = useSafeAreaInsets();
-  const data = useMapData({ html, summits, mountId, enabled: !!visible });
+  const allHtml = sources ? sources.map((x) => x.html) : html;
+  const data = useMapData({ html: allHtml, summits, mountId, self, matchTitles, enabled: !!visible });
+  const [sourceKey, setSourceKey] = useState(sources?.[0]?.key ?? null);
+  const source = sources?.find((x) => x.key === sourceKey) || sources?.[0];
+  const googleSrc = source ? mapSrc(source.html) : data.google;
+  const openUrl = source ? googleOpenUrl(googleSrc) : data.openUrl;
   const openFeature = useOpenFeature(onClose);
   const both = !!data.google && data.mayHaveOsm;
   const [kind, setKind] = useState(initialKind || 'google');
-  useEffect(() => { if (visible) setKind(initialKind || (data.google ? 'google' : 'osm')); }, [visible]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Offline the Google tab can't load: open on OpenStreetMap (pins are cached).
+  useEffect(() => { if (visible) setKind(isOffline ? 'osm' : (initialKind || (data.google ? 'google' : 'osm'))); }, [visible]); // eslint-disable-line react-hooks/exhaustive-deps
   const shown = !data.google ? 'osm' : (!data.mayHaveOsm ? 'google' : kind);
   const pinnedSummits = data.summits;
 
@@ -51,10 +67,21 @@ export default function MapModal({ visible, onClose, title, html, summits, mount
           />
         )}
 
+        {shown === 'google' && sources?.length > 1 && (
+          <View style={styles.sources}>
+            <ChoiceChips
+              scroll
+              options={sources.map((x) => ({ key: x.key, label: x.label }))}
+              value={source?.key}
+              onChange={setSourceKey}
+            />
+          </View>
+        )}
+
         <View style={styles.mapBox}>
-          {visible && shown === 'google' && <GoogleMapEmbed src={data.google} html={html} style={styles.fill} />}
+          {visible && shown === 'google' && <GoogleMapEmbed key={googleSrc} src={googleSrc} html={source ? source.html : html} style={styles.fill} onUseOsm={data.mayHaveOsm ? () => setKind('osm') : undefined} />}
           {visible && shown === 'osm' && (data.features.length
-            ? <OsmMap features={data.features} onOpen={openFeature} style={styles.fill} />
+            ? <OsmMap features={data.features} onOpen={openFeature} style={styles.fill} autoLocate={!!autoLocate} />
             : <View style={[styles.fill, styles.center]}><ActivityIndicator color={COLORS.primary} /></View>)}
         </View>
 
@@ -76,15 +103,15 @@ export default function MapModal({ visible, onClose, title, html, summits, mount
           </ScrollView>
         )}
 
-        {!!data.openUrl && (
+        {!!openUrl && (
           <View style={[styles.footer, { paddingBottom: insets.bottom + 10 }]}>
-            <TouchableOpacity style={styles.openBtn} activeOpacity={0.85} onPress={() => Linking.openURL(data.openUrl).catch(() => {})}>
+            <TouchableOpacity style={styles.openBtn} activeOpacity={0.85} onPress={() => Linking.openURL(openUrl).catch(() => {})}>
               <FontAwesomeIcon icon={faArrowUpRightFromSquare} size={13} color="#fff" />
               <Text style={styles.openText}>{t('map.open_google')}</Text>
             </TouchableOpacity>
           </View>
         )}
-        {!data.openUrl && <View style={{ height: insets.bottom }} />}
+        {!openUrl && <View style={{ height: insets.bottom }} />}
       </View>
     </Modal>
   );
@@ -105,6 +132,7 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: COLORS.line,
   },
   switch: { marginHorizontal: 16, marginBottom: 10 },
+  sources: { paddingHorizontal: 12, marginBottom: 10 },
   mapBox: {
     flex: 1, marginHorizontal: 10, borderRadius: RADII.md, overflow: 'hidden',
     borderWidth: 1, borderColor: COLORS.line, backgroundColor: COLORS.chalk2,

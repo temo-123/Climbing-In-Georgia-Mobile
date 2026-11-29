@@ -176,8 +176,9 @@ For additional information, feel free to contact us: info@climbing.ge
 
 **Privacy policy must mention** (check climbing.ge/privacy_policy — the
 backend prompt asks for this too): e-mail, name / surname, phone, date of
-birth, country / city, profile photo and ascent photos, location (only while
-recording a summit ascent, for GPS verification), Firebase Analytics usage
+birth, country / city, profile photo and ascent photos, location (sent only
+while recording a summit ascent, for GPS verification; the map's "My location"
+button uses it on the phone only and never sends it), Firebase Analytics usage
 data (no advertising ID — `firebase.json` disables AD_ID collection),
 comments / reviews / partner posts, how to delete the account (in the app:
 Options → Delete account), and the contact e-mail.

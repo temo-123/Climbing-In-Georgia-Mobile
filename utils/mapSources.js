@@ -7,6 +7,11 @@
 // Both carry coordinates, so the same field also feeds the OpenStreetMap
 // view: a pb= link has its centre in the URL, a public My Map exports its
 // pins / lines / areas as KML (`/maps/d/kml?mid=<id>&forcekml=1`).
+//
+// Parsed My Maps are kept on the device (`@kml_<mid>`) so the OpenStreetMap
+// view still has its pins offline; the offline download fills that cache
+// for every map field (prefetchMapFeatures).
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 function decodeEntities(s) {
   return String(s ?? '')
@@ -112,7 +117,9 @@ function colorOf(styleUrl) {
 }
 
 function plainText(html) {
-  return decodeEntities(String(html || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, ' '))
+  // Unwrap CDATA first: `<![CDATA[…]]>` would otherwise be stripped as a tag.
+  const raw = String(html || '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1');
+  return decodeEntities(raw.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, ' '))
     .replace(/[ \t]+/g, ' ')
     .trim();
 }
@@ -128,7 +135,13 @@ export function parseKml(kml) {
     const note = plainText(descRaw);
     const color = colorOf(tag(pm, 'styleUrl'));
     const link = articleLinkOf(descRaw);
-    const base = { title, note: link ? note.replace(/https?:\/\/\S+/g, '').trim() : note, color, link };
+    // A photo added to the pin in Google My Maps: ExtendedData
+    // gx_media_links (space-separated URLs) or an <img> in the description.
+    const media = decodeEntities((pm.match(/<Data name="gx_media_links">\s*<value>([\s\S]*?)<\/value>/i) || [])[1] || '')
+      .split(/\s+/).find((u) => /^https?:\/\//i.test(u));
+    const descImg = (descRaw.match(/<img[^>]+src=["']([^"']+)["']/i) || [])[1];
+    const photo = media || (descImg && /^https?:\/\//i.test(descImg) ? descImg : null);
+    const base = { title, note: link ? note.replace(/https?:\/\/\S+/g, '').trim() : note, color, link, photo };
     (pm.match(/<Point>[\s\S]*?<\/Point>/gi) || []).forEach((g) => {
       const c = parseCoords(tag(g, 'coordinates'));
       if (c.length) features.push({ ...base, kind: 'point', coords: [c[0]] });
@@ -146,7 +159,20 @@ export function parseKml(kml) {
 }
 
 const kmlCache = new Map(); // mid → Promise<features[]>
+const KML_PREFIX = '@kml_';
 
+async function loadStoredKml(mid) {
+  try {
+    const raw = await AsyncStorage.getItem(KML_PREFIX + mid);
+    const f = raw ? JSON.parse(raw) : null;
+    return Array.isArray(f) ? f : [];
+  } catch {
+    return [];
+  }
+}
+
+// Network first (pins edited in My Maps show up), the stored copy when the
+// download fails (offline, timeout).
 export function fetchMyMapFeatures(mid) {
   if (!mid) return Promise.resolve([]);
   if (kmlCache.has(mid)) return kmlCache.get(mid);
@@ -156,11 +182,31 @@ export function fetchMyMapFeatures(mid) {
     .then((r) => (r.ok ? r.text() : ''))
     .then((text) => parseKml(text))
     .catch(() => [])
-    .finally(() => clearTimeout(timer));
-  // Don't keep a failed (empty) answer: the next open retries.
+    .finally(() => clearTimeout(timer))
+    .then(async (f) => {
+      if (f.length) {
+        AsyncStorage.setItem(KML_PREFIX + mid, JSON.stringify(f)).catch(() => {});
+        return f;
+      }
+      return loadStoredKml(mid);
+    });
+  // Don't keep a failed (empty) answer in memory: the next open retries.
   p.then((f) => { if (!f.length) kmlCache.delete(mid); });
   kmlCache.set(mid, p);
   return p;
+}
+
+// Offline download: fetch + store the pins of every My Map among these map
+// fields (pb= links need nothing, their pin is in the URL). → count stored.
+export async function prefetchMapFeatures(htmls) {
+  const mids = [...new Set((htmls || []).map((h) => myMapsId(mapSrc(h))).filter(Boolean))];
+  let stored = 0;
+  for (const mid of mids) {
+    kmlCache.delete(mid); // force a fresh download
+    const f = await fetchMyMapFeatures(mid); // eslint-disable-line no-await-in-loop
+    if (f.length) stored++;
+  }
+  return stored;
 }
 
 // Features for the OpenStreetMap view of one map field (async: My Maps

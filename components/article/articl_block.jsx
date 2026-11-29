@@ -4,7 +4,7 @@ import { faBook, faRoute, faSun, faToolbox, faCircleInfo, faLocationDot } from '
 import WebView from 'react-native-webview';
 
 import CachedImage from '../CachedImage';
-import EmbedBlock from '../EmbedBlock';
+import WeatherWidget from '../WeatherWidget';
 import MapPanel from '../map/MapPanel';
 import { iframeRenderers, iframeModels } from '../map/iframeRenderers';
 import HtmlContent from '../HtmlContent';
@@ -14,6 +14,7 @@ import { composeGeneralInfo } from '../../utils/generalInfo';
 import FavoriteHeart from '../guide/FavoriteHeart';
 import GearChecklist from '../guide/GearChecklist';
 import { imgUri } from '../../utils/api';
+import { useScreenTitle } from '../../utils/analytics';
 import { COLORS, FONTS, RADII, SHADOWS } from '../../assets/styles/styles';
 
 const iframeConfig = {
@@ -56,6 +57,8 @@ export default function ArticleBlock({
 }) {
   const { width } = useWindowDimensions();
   const { t } = useTranslation();
+  // Google Analytics screen_name = the article title (not "outdoor_page").
+  useScreenTitle(local_data?.title);
   const textWidth = width - PAGE_PADDING * 2 - SECTION_PADDING * 2;
   const heroUri = headerUri || (imgBase != null && global_data.image ? imgUri(imgBase, global_data.image, global_data.updated_at) : null);
   const routeText = local_data.route || local_data.routes;
@@ -99,7 +102,12 @@ export default function ArticleBlock({
         <ArticleSection title={t('article.how_to_get')} icon={faLocationDot}>
           {!!local_data.how_get && <HtmlContent html={local_data.how_get} contentWidth={textWidth} />}
           {!!global_data.map && (
-            <MapPanel html={global_data.map} title={local_data.title} style={styles.map} />
+            <MapPanel
+              html={global_data.map}
+              title={local_data.title}
+              self={{ title: local_data.title, image: heroUri, urlTitle: global_data.url_title, category: global_data.category }}
+              style={styles.map}
+            />
           )}
         </ArticleSection>
       )}
@@ -110,9 +118,7 @@ export default function ArticleBlock({
         <ArticleSection title={t('article.best_time')} icon={faSun}>
           <GlobalInfoBlock global_info_data={global_info_data.best_time} actyve_block_data={local_data.best_time} contentWidth={textWidth} />
           {!!global_data.weather && (
-            <View style={styles.embed}>
-              <EmbedBlock html={global_data.weather} height={220} type="weather" padding={PAGE_PADDING * 2 + SECTION_PADDING * 2} />
-            </View>
+            <WeatherWidget html={global_data.weather} padding={PAGE_PADDING * 2 + SECTION_PADDING * 2} />
           )}
         </ArticleSection>
       )}
@@ -166,6 +172,5 @@ const styles = StyleSheet.create({
   },
   heroTitle: { color: '#fff', fontFamily: FONTS.displayBold, fontSize: 30, lineHeight: 33 },
   heart: { position: 'absolute', top: 12, right: 12 },
-  embed: { marginTop: 10, borderRadius: RADII.md, overflow: 'hidden' },
   map: { marginTop: 10 },
 });

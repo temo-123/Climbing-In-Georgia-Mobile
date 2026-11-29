@@ -8,7 +8,8 @@ import { mapSrc } from '../../utils/mapSources';
 import { COLORS, FONTS, RADII } from '../../assets/styles/styles';
 
 // "Show Map" pill of the website's RegionMapModal / MountSummitsMapModal:
-// opens the full-screen map (Google + OpenStreetMap). Hidden without a map.
+// opens the full-screen map (Google + OpenStreetMap), on the OpenStreetMap
+// tab first. Hidden without a map.
 export default function MapButton({ html, title, mountId, style }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -19,7 +20,7 @@ export default function MapButton({ html, title, mountId, style }) {
         <FontAwesomeIcon icon={faLocationDot} size={12} color="#fff" />
         <Text style={styles.text}>{t('site.guide.region.show_map')}</Text>
       </TouchableOpacity>
-      <MapModal visible={open} onClose={() => setOpen(false)} title={title} html={html} mountId={mountId} />
+      <MapModal visible={open} onClose={() => setOpen(false)} title={title} html={html} mountId={mountId} initialKind="osm" />
     </>
   );
 }

@@ -22,6 +22,7 @@ import { SKETCHES } from '../../components/ui/sketches';
 import { faCamera, faLocationDot, faMountain } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import IconText from '../../components/ui/IconText';
+import { useScreenTitle } from '../../utils/analytics';
 
 const API = `${API_BASE_URL}/summit`;
 // Matches summit.climbing.ge's own "Photos from the Summit" gallery — the
@@ -148,6 +149,8 @@ export default function SummitDetailScreen({ route, navigation }) {
   const [noCache, setNoCache] = useState(false);
   const [selectedAscent, setSelectedAscent] = useState(null);
   const { isBlocked } = useBlockedUsers();
+  // Google Analytics screen_name = the summit's (English) title.
+  useScreenTitle(summit?.title);
   const isFirstLoad = useRef(true);
 
   const load = useCallback(() => {

@@ -49,3 +49,27 @@ export function useSiteDescription(pageType) {
 
   return description;
 }
+
+// The website home page's "Topo" map: site settings `global_data.map` (a
+// Google My Map of all of Georgia — crags, gyms, ice, summits, camps…, not
+// the region maps) + `locale_data.topo_description`.
+export function useSiteMap() {
+  const { locale } = useLocale();
+  const [value, setValue] = useState({ map: '', description: '' });
+
+  useEffect(() => {
+    let alive = true;
+    getSiteData(locale).then((data) => {
+      if (!alive || !data) return;
+      const map = data.global_data?.map;
+      setValue({
+        // The website guards against a stringified function in this field.
+        map: typeof map === 'string' && !/^function /.test(map) ? map : '',
+        description: data.locale_data?.topo_description || '',
+      });
+    });
+    return () => { alive = false; };
+  }, [locale]);
+
+  return value;
+}

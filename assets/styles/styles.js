@@ -31,6 +31,24 @@ export const COLORS = {
   footer: '#484848',
 }
 
+// OpenStreetMap pin colours per place category (utils/mapCategories.js) —
+// distinct enough to tell apart at a glance on the map.
+export const MAP_PIN_COLORS = {
+  crag: '#e8590c',      // rock orange
+  ice: '#1c7ed6',       // ice blue
+  gym: '#d6336c',       // raspberry
+  mountain: '#4f6276',  // = HEAD_COLORS.mountains
+  summit: '#6c45c4',    // summit service violet
+  event: '#b07a17',     // = HEAD_COLORS.trophy
+  parking: '#364fc7',   // indigo
+  transport: '#0b7285', // dark teal
+  stay: '#2f9e44',      // green
+  food: '#c2255c',
+  shop: '#7a5a3c',      // = HEAD_COLORS.bolts
+  water: '#15aabf',     // cyan
+  place: '#56646e',     // = COLORS.stone
+}
+
 // Page-head band colours per sketch ($cg-head-colors in _fun.scss).
 export const HEAD_COLORS = {
   holds: '#3a6fb0',

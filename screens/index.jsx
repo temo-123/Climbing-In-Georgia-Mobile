@@ -3,10 +3,11 @@ import { ScrollView, View, Text, StyleSheet, TouchableOpacity } from 'react-nati
 import { SvgXml } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
-import { faArrowRight, faCircleInfo } from '@fortawesome/free-solid-svg-icons';
+import { faArrowRight } from '@fortawesome/free-solid-svg-icons';
 
 import PageFooter from '../components/PageFooter';
 import RecentlyViewed from '../components/guide/RecentlyViewed';
+import HomeMapCard from '../components/map/HomeMapCard';
 import { SKETCHES } from '../components/ui/sketches';
 import { COLORS, FONTS, HEAD_COLORS, RADII, SHADOWS } from '../assets/styles/styles';
 
@@ -61,12 +62,20 @@ export default function HomeScreen({ navigation }) {
         ))}
       </View>
 
+      <HomeMapCard style={styles.map} />
+
+      {/* About us: a short, wide tile in the same style as the category tiles. */}
       <TouchableOpacity style={styles.about} activeOpacity={0.88} onPress={() => navigation.navigate('about_us')}>
-        <View style={styles.aboutIcon}>
-          <FontAwesomeIcon icon={faCircleInfo} size={20} color={COLORS.primaryDark} />
+        <View pointerEvents="none" style={styles.aboutSketch}>
+          <SvgXml xml={SKETCHES.rope} width="100%" height="100%" />
         </View>
-        <Text style={styles.aboutText}>{t('home.about_us')}</Text>
-        <FontAwesomeIcon icon={faArrowRight} size={14} color={COLORS.primary} />
+        <View style={styles.flex}>
+          <Text style={styles.aboutTitle}>{t('home.about_us')}</Text>
+          <Text style={styles.aboutLead} numberOfLines={1}>{t('home.about_lead')}</Text>
+        </View>
+        <View style={[styles.tileArrow, styles.aboutArrow]}>
+          <FontAwesomeIcon icon={faArrowRight} size={11} color={COLORS.ink} />
+        </View>
       </TouchableOpacity>
 
       <PageFooter />
@@ -117,6 +126,7 @@ const styles = StyleSheet.create({
     borderBottomColor: 'rgba(0,0,0,0.14)',
   },
   heroCtaText: { color: COLORS.ink, fontFamily: FONTS.bodyHeavy, fontSize: 14 },
+  map: { marginTop: 14, marginBottom: 0 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
   tile: {
     width: '48.3%',
@@ -140,25 +150,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  flex: { flex: 1 },
   about: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
     marginTop: 14,
-    padding: 16,
+    paddingVertical: 14,
+    paddingLeft: 16,
+    paddingRight: 50,
     borderRadius: RADII.lg,
-    backgroundColor: COLORS.surface,
-    borderWidth: 1,
-    borderColor: COLORS.line,
+    backgroundColor: HEAD_COLORS.rope,
+    overflow: 'hidden',
     ...SHADOWS.sm,
   },
-  aboutIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    backgroundColor: COLORS.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  aboutText: { flex: 1, fontFamily: FONTS.displayBold, fontSize: 22, color: COLORS.ink },
+  aboutSketch: { position: 'absolute', right: 30, top: -14, width: 150, height: 90, opacity: 0.5 },
+  aboutArrow: { position: 'relative', right: undefined, bottom: undefined, marginRight: -36, marginLeft: 10 },
+  aboutTitle: { color: '#fff', fontFamily: FONTS.displayBold, fontSize: 22, lineHeight: 25 },
+  aboutLead: { color: 'rgba(255,255,255,0.82)', fontFamily: FONTS.bodyMedium, fontSize: 13, marginTop: 1 },
 });
