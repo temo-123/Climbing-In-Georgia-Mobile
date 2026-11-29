@@ -625,5 +625,18 @@
   },
   "comments_app": {
     "login_to_comment": "კომენტარის დასაწერად შედით ანგარიშზე."
+  },
+  "map": {
+    "open": "გახსნა",
+    "directions": "გზის მითითება",
+    "layer_map": "რუკა",
+    "layer_topo": "ტოპო",
+    "layer_satellite": "სატელიტი",
+    "show_all": "ყველას ჩვენება",
+    "full_screen": "სრულ ეკრანზე",
+    "open_google": "Google Maps-ში გახსნა",
+    "close": "დახურვა",
+    "read_more": "მეტის ნახვა",
+    "show_less": "ნაკლების ჩვენება"
   }
 }

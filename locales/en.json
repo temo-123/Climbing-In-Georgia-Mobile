@@ -611,5 +611,18 @@
   },
   "comments_app": {
     "login_to_comment": "Log in to join the discussion."
+  },
+  "map": {
+    "open": "Open",
+    "directions": "Directions",
+    "layer_map": "Map",
+    "layer_topo": "Topo",
+    "layer_satellite": "Satellite",
+    "show_all": "Show all",
+    "full_screen": "Full screen",
+    "open_google": "Open in Google Maps",
+    "close": "Close",
+    "read_more": "Read more",
+    "show_less": "Show less"
   }
 }

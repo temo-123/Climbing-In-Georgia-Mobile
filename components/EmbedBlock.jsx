@@ -1,15 +1,13 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, useWindowDimensions } from 'react-native';
 import RenderHtml from 'react-native-render-html';
-import IframeRenderer, { iframeModel } from '@native-html/iframe-plugin';
 import WebView from 'react-native-webview';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import { faMapLocationDot, faCloudSun, faWifi } from '@fortawesome/free-solid-svg-icons';
 import { useTranslation } from 'react-i18next';
 import { COLORS, FONTS } from '../assets/styles/styles';
 
-const renderers = { iframe: IframeRenderer };
-const customHTMLElementModels = { iframe: iframeModel };
+import { iframeRenderers as renderers, iframeModels as customHTMLElementModels } from './map/iframeRenderers';
 
 const TYPE_ICON = { map: faMapLocationDot, weather: faCloudSun };
 const TYPE_MESSAGE_KEY = { map: 'embed.map_offline', weather: 'embed.weather_offline' };

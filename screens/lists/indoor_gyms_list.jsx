@@ -6,7 +6,7 @@ import { useSiteDescription } from '../../utils/useSiteData';
 import { useLocale } from '../../utils/LocaleContext';
 import { useNetwork } from '../../utils/NetworkContext';
 import { loadOfflineData, saveOfflineData, OFFLINE_KEYS } from '../../utils/offlineStorage';
-import { useRegions, regionIdsOf } from '../../utils/useRegions';
+import { useRegionsWithInfo, regionIdsOf } from '../../utils/useRegions';
 import { useAllGymHours, useMinuteClock, isOpenNow, ALERT_STATUSES } from '../../utils/gymHours';
 import { searchItems } from '../../utils/listSearch';
 
@@ -20,6 +20,7 @@ import FavoritesStrip from "../../components/guide/FavoritesStrip";
 import RecentlyViewed from "../../components/guide/RecentlyViewed";
 import ListSearchBar from "../../components/ListSearchBar";
 import RegionGroupControls, { RegionSectionHeader } from "../../components/RegionGroupControls";
+import RegionHeader from "../../components/guide/RegionHeader";
 import { regionOptionsFor, filterByRegion, regionSections } from "../../utils/regionSections";
 import Segmented from "../../components/ui/Segmented";
 import ChoiceChips from "../../components/ui/ChoiceChips";
@@ -36,7 +37,8 @@ export default function IndoorGymsList() {
   const { t } = useTranslation();
   const { locale } = useLocale();
   const { isOffline: deviceOffline } = useNetwork();
-  const regions = useRegions();
+  const [regions, regionInfo] = useRegionsWithInfo();
+  const infoOf = (id) => regionInfo[id];
   const weeks = useAllGymHours();
   const now = useMinuteClock();
   const [data, setData] = useState([]);
@@ -163,9 +165,12 @@ export default function IndoorGymsList() {
                 onChange={setSort}
               />
             </View>
+            {region != null && !!regions[region] && (
+              <RegionHeader title={regions[region]} count={visible.length} info={infoOf(region)} />
+            )}
           </View>
         }
-        renderSectionHeader={RegionSectionHeader}
+        renderSectionHeader={({ section }) => <RegionSectionHeader section={section} infoOf={infoOf} />}
         renderItem={({ item }) => <IndoorCard cardData={item} week={weeks[item.global_data.id]} now={now} />}
         ListEmptyComponent={<EmptyState message={t('empty.indoor')} />}
         ListFooterComponent={<PageFooter />}

@@ -1,9 +1,9 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import FilterChips from './FilterChips';
 import Segmented from './ui/Segmented';
-import { COLORS, FONTS } from '../assets/styles/styles';
+import RegionHeader from './guide/RegionHeader';
 
 // Region chips + "By region / Flat" switch — identical on the outdoor, ice,
 // indoor and mountaineering lists (see utils/regionSections.js). The switch
@@ -29,26 +29,13 @@ export default function RegionGroupControls({ options, region, onRegion, flat, o
   );
 }
 
-// Section header used by all three lists.
-export function RegionSectionHeader({ section }) {
+// Section header used by all the lists. `infoOf(id)` → { text, map, mountId }
+// adds the website's region header: Show Map button + short description.
+export function RegionSectionHeader({ section, infoOf }) {
   if (!section.title) return null;
-  return (
-    <View style={styles.header}>
-      <Text style={styles.title} numberOfLines={1}>{section.title}</Text>
-      <Text style={styles.count}>{section.count}</Text>
-    </View>
-  );
+  return <RegionHeader title={section.title} count={section.count} info={infoOf?.(section.id)} />;
 }
 
 const styles = StyleSheet.create({
   gap: { marginBottom: 12 },
-  header: {
-    flexDirection: 'row', alignItems: 'center', gap: 8,
-    marginTop: 6, marginBottom: 10, paddingLeft: 10, borderLeftWidth: 3, borderLeftColor: COLORS.hold,
-  },
-  title: { flexShrink: 1, fontFamily: FONTS.displayBold, fontSize: 22, color: COLORS.ink },
-  count: {
-    fontFamily: FONTS.bodyHeavy, fontSize: 12, color: COLORS.stone,
-    backgroundColor: COLORS.chalk2, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden',
-  },
 });

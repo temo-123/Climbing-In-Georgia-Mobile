@@ -1,11 +1,12 @@
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { faBook, faRoute, faSun, faToolbox, faCircleInfo, faLocationDot } from '@fortawesome/free-solid-svg-icons';
-import IframeRenderer, { iframeModel } from '@native-html/iframe-plugin';
 import WebView from 'react-native-webview';
 
 import CachedImage from '../CachedImage';
 import EmbedBlock from '../EmbedBlock';
+import MapPanel from '../map/MapPanel';
+import { iframeRenderers, iframeModels } from '../map/iframeRenderers';
 import HtmlContent from '../HtmlContent';
 import ArticleSection, { SECTION_PADDING } from './ArticleSection';
 import GlobalInfoBlock from './article_general_info';
@@ -16,8 +17,8 @@ import { imgUri } from '../../utils/api';
 import { COLORS, FONTS, RADII, SHADOWS } from '../../assets/styles/styles';
 
 const iframeConfig = {
-  renderers: { iframe: IframeRenderer },
-  customHTMLElementModels: { iframe: iframeModel },
+  renderers: iframeRenderers,
+  customHTMLElementModels: iframeModels,
   defaultWebViewProps: { onError: () => {}, onHttpError: () => {} },
   renderersProps: {
     iframe: {
@@ -98,9 +99,7 @@ export default function ArticleBlock({
         <ArticleSection title={t('article.how_to_get')} icon={faLocationDot}>
           {!!local_data.how_get && <HtmlContent html={local_data.how_get} contentWidth={textWidth} />}
           {!!global_data.map && (
-            <View style={styles.embed}>
-              <EmbedBlock html={global_data.map} height={260} type="map" padding={PAGE_PADDING * 2 + SECTION_PADDING * 2} />
-            </View>
+            <MapPanel html={global_data.map} title={local_data.title} style={styles.map} />
           )}
         </ArticleSection>
       )}
@@ -168,4 +167,5 @@ const styles = StyleSheet.create({
   heroTitle: { color: '#fff', fontFamily: FONTS.displayBold, fontSize: 30, lineHeight: 33 },
   heart: { position: 'absolute', top: 12, right: 12 },
   embed: { marginTop: 10, borderRadius: RADII.md, overflow: 'hidden' },
+  map: { marginTop: 10 },
 });

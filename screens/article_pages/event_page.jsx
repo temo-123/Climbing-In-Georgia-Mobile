@@ -12,7 +12,7 @@ import { composeGeneralInfo } from "../../utils/generalInfo";
 
 import CachedImage from "../../components/CachedImage";
 import HtmlContent from "../../components/HtmlContent";
-import EmbedBlock from "../../components/EmbedBlock";
+import MapPanel from "../../components/map/MapPanel";
 import Preloader from "../../components/Preloader";
 import OfflineError from "../../components/OfflineError";
 import PageFooter from "../../components/PageFooter";
@@ -111,7 +111,7 @@ export default function EventPage({ route }) {
 
       {!!ev.map && (/<iframe/i.test(ev.map) ? (
         <ArticleSection title={t('site.guide.events.see_map')} icon={faLocationDot}>
-          <EmbedBlock html={ev.map} height={260} type="map" padding={32 + SECTION_PADDING * 2} />
+          <MapPanel html={ev.map} title={le.title} />
         </ArticleSection>
       ) : (
         <Chip icon={faLocationDot} label={ev.map} style={styles.place} />

@@ -108,67 +108,71 @@ search). Changing `expo.name` changes the home-screen label too.
 - EN: `Climbing guide for Georgia` (26)
 - KA: `საქართველოს ცოცვის გზამკვლევი` (29)
 
-**Keywords** (≤ 100, comma-separated, no spaces):
-`climbing,bouldering,crag,topo,ice,mountaineering,caucasus,kazbegi,svaneti,routes,guidebook,summit` (97)
+**Keywords** — App Store only (Google Play has no keyword field; it indexes
+the title, short and full description). ≤ 100 characters, comma-separated, no
+spaces. Words already in the app name / subtitle ("climbing", "Georgia",
+"guide") are indexed anyway — don't repeat them.
+- EN (en-US): `bouldering,crag,topo,rock,ice,alpinism,mountaineering,caucasus,kazbegi,svaneti,routes,summit,gym` (96)
+- KA: `ცოცვა,ბოლდერინგი,ალპინიზმი,კლდე,მარშრუტი,ტოპო,ყინული,მწვერვალი,კავკასიონი,ყაზბეგი,სვანეთი,მცოცავი` (97)
+  — only if App Store Connect offers a Georgian localization (check under
+  App Information → Localizable Information); if not, the Georgian
+  description/keywords go to Google Play only.
 
 **Category:** primary **Sports**, secondary **Travel**.
 
 **Support URL:** https://climbing.ge · **Contact:** info@climbing.ge ·
 **Privacy policy:** https://climbing.ge/privacy_policy
 
-**Description (EN)**
+**Description** — same text on the App Store and Google Play (en-US + ka).
+Plain text, no markdown; both stores allow 4000 characters.
 
-> The climbing guidebook for Georgia, from the team behind climbing.ge.
->
-> CRAGS AND ROUTES
-> Every outdoor climbing area with sector topos, route tables (grade, height,
-> bolts), multi-pitch routes and boulders. Find a route by grade or style
-> across a whole area and see which ones you've already climbed.
->
-> ICE, MOUNTAINS AND GYMS
-> Ice climbing spots, mountaineering routes and summits of the Caucasus, and
-> indoor gyms with opening hours and a live "open now" badge.
->
-> YOUR LOGBOOK
-> Log route and multi-pitch ascents, rate and review routes, and record summit
-> ascents by scanning the QR plate on top — with GPS verification and a photo.
->
-> OFFLINE
-> Download the guidebook and use topos, routes and summits with no signal.
->
-> COMMUNITY
-> Find a climbing partner for your next trip, follow other climbers, see
-> events and save your favourite areas.
->
-> Available in English and Georgian.
+**EN (en-US)**
 
-**Description (KA)**
+```
+Rock climbing and alpinism in Georgia are among the most exciting and rapidly developing activities. The country stands out for its diversity of rock formations, stunning mountain landscapes, valleys, and still unexplored climbing areas.
 
-> საქართველოს ცოცვის გზამკვლევი climbing.ge-ის გუნდისგან.
->
-> საცოცი რეგიონები და მარშრუტები
-> ყველა საცოცი რეგიონი სექტორების ტოპოებით, მარშრუტების ცხრილებით (სირთულე,
-> სიმაღლე, ბოლტები), მულტიპიჩებითა და ბოლდერებით. მოძებნეთ მარშრუტი
-> სირთულით ან სტილით მთელ რეგიონში და ნახეთ, რომელი გაქვთ უკვე გავლილი.
->
-> ყინული, მთები და დარბაზები
-> ყინულზე ცოცვის ადგილები, კავკასიონის სამთო მარშრუტები და მწვერვალები,
-> საცოცი დარბაზები სამუშაო საათებით და „ახლა ღიაა“ ნიშნით.
->
-> თქვენი ლოგბუქი
-> აღნიშნეთ მარშრუტებსა და მულტიპიჩებზე ასვლები, შეაფასეთ მარშრუტები და
-> დააფიქსირეთ მწვერვალზე ასვლა მწვერვალის QR დაფის დასკანერებით — GPS
-> დადასტურებითა და ფოტოთი.
->
-> ოფლაინ რეჟიმი
-> ჩამოტვირთეთ გზამკვლევი და გამოიყენეთ ტოპოები, მარშრუტები და მწვერვალები
-> ინტერნეტის გარეშე.
->
-> საზოგადოება
-> იპოვეთ პარტნიორი შემდეგი ასვლისთვის, გამოიწერეთ სხვა მცოცავები, ნახეთ
-> ღონისძიებები და შეინახეთ რჩეული რეგიონები.
->
-> ხელმისაწვდომია ქართულ და ინგლისურ ენებზე.
+Our goal is to provide detailed descriptions, systematization, and regular updates of climbing locations across Georgia. We offer route descriptions, access information, logistical support, equipment, transportation, and, if needed, professional guiding services.
+
+Our mission is to make rock climbing in Georgia more accessible, safe, and appealing. We always welcome the involvement of the climbing community.
+
+There are already climbing routes of various difficulty levels in Georgia, but there is still great potential for further development, making the country especially attractive for adventure-seeking climbers.
+
+IN THE APP
+• Outdoor climbing areas with sector topos and route tables (grade, height, bolts), multi-pitch routes and boulders
+• Ice climbing spots, mountaineering routes and summits of the Caucasus
+• Indoor climbing gyms with opening hours
+• Logbook: log your ascents, rate and review routes, and record summit ascents by scanning the QR plate on top
+• Offline mode: download the guidebook and use it with no signal
+• Find a climbing partner, follow other climbers, see events and save your favourite areas
+
+Available in English and Georgian.
+
+For additional information, feel free to contact us: info@climbing.ge
+```
+
+**KA**
+
+```
+საქართველოში კლდეზე ცოცვა და ალპინიზმი ერთ-ერთი ყველაზე საინტერესო და სწრაფად განვითარებადი აქტივობაა. ქვეყანა გამოირჩევა კლდოვანი წარმონაქმნების მრავალფეროვნებით, თვალწარმტაცი მთის ლანდშაფტებით, ხეობებითა და ჯერ კიდევ აუთვისებელი საცოცი რეგიონებით.
+
+ჩვენი მიზანია საქართველოს საცოცი ადგილების დეტალური აღწერა, სისტემატიზაცია და რეგულარული განახლება. გთავაზობთ მარშრუტების აღწერას, მისასვლელი გზის ინფორმაციას, ლოგისტიკურ მხარდაჭერას, აღჭურვილობას, ტრანსპორტირებას და, საჭიროების შემთხვევაში, პროფესიონალი გიდის მომსახურებას.
+
+ჩვენი მისიაა, კლდეზე ცოცვა საქართველოში გავხადოთ უფრო ხელმისაწვდომი, უსაფრთხო და მიმზიდველი. ყოველთვის მივესალმებით ცოცვის საზოგადოების ჩართულობას.
+
+საქართველოში უკვე არსებობს სხვადასხვა სირთულის მარშრუტები, თუმცა განვითარების დიდი პოტენციალი ჯერ კიდევ რჩება, რაც ქვეყანას განსაკუთრებით მიმზიდველს ხდის თავგადასავლების მოყვარული მცოცავებისთვის.
+
+აპლიკაციაში
+• საცოცი რეგიონები სექტორების ტოპოებითა და მარშრუტების ცხრილებით (სირთულე, სიმაღლე, ბოლტები), მულტიპიჩები და ბოლდერები
+• ყინულზე ცოცვის ადგილები, კავკასიონის სამთო მარშრუტები და მწვერვალები
+• საცოცი დარბაზები სამუშაო საათებით
+• ლოგბუქი: აღნიშნეთ ასვლები, შეაფასეთ მარშრუტები და დააფიქსირეთ მწვერვალზე ასვლა QR დაფის დასკანერებით
+• ოფლაინ რეჟიმი: ჩამოტვირთეთ გზამკვლევი და გამოიყენეთ ინტერნეტის გარეშე
+• იპოვეთ პარტნიორი, გამოიწერეთ სხვა მცოცავები, ნახეთ ღონისძიებები და შეინახეთ რჩეული რეგიონები
+
+ხელმისაწვდომია ქართულ და ინგლისურ ენებზე.
+
+დამატებითი ინფორმაციისთვის დაგვიკავშირდით: info@climbing.ge
+```
 
 **Privacy policy must mention** (check climbing.ge/privacy_policy — the
 backend prompt asks for this too): e-mail, name / surname, phone, date of

@@ -10,8 +10,8 @@ import { saveMassiveData, loadMassiveData } from '../../../utils/offlineStorage'
 import { useRefetchOnReconnect } from '../../../utils/useRefetchOnReconnect';
 import EmbedBlock from '../../EmbedBlock';
 import HtmlContent from '../../HtmlContent';
-import Segmented from '../../ui/Segmented';
-import SummitsMap, { summitsWithCoords } from './SummitsMap';
+import MapPanel from '../../map/MapPanel';
+import { summitFeatures } from '../../../utils/mapSources';
 import { COLORS, FONTS, RADII, SHADOWS } from '../../../assets/styles/styles';
 
 // Mountain massif card on a mountaineering route page — the website's
@@ -36,7 +36,6 @@ export default function MountMassifCard({ articleId }) {
   const [content, setContent] = useState(null);
   const [tab, setTab] = useState(null);
   const [open, setOpen] = useState(true);
-  const [mapKind, setMapKind] = useState('osm');
 
   const fetchData = useCallback(() => {
     if (!articleId) return;
@@ -58,7 +57,7 @@ export default function MountMassifCard({ articleId }) {
   const ld = content?.locale_data || {};
   const gd = content?.global_data || {};
   const summits = content?.summits || [];
-  const pins = summitsWithCoords(summits);
+  const pins = summitFeatures(summits);
   const hasGoogleMap = /<(iframe|img)/i.test(gd.map || '');
 
   const tabs = useMemo(() => [
@@ -89,24 +88,8 @@ export default function MountMassifCard({ articleId }) {
       case 'getting': return html(ld.how_get);
       case 'gear': return html(ld.what_need);
       case 'weather': return <EmbedBlock html={gd.weather} height={220} padding={64} type="weather" />;
-      case 'map': {
-        const both = hasGoogleMap && pins.length > 0;
-        const kind = both ? mapKind : (pins.length ? 'osm' : 'google');
-        return (
-          <View style={styles.mapWrap}>
-            {both && (
-              <Segmented
-                options={[{ key: 'google', label: t('site.guide.massif.map_google') }, { key: 'osm', label: t('site.guide.massif.map_osm') }]}
-                value={mapKind}
-                onChange={setMapKind}
-              />
-            )}
-            {kind === 'osm'
-              ? <SummitsMap summits={summits} height={240} onOpenSummit={openSummit} openLabel={t('site.guide.massif.open_summit')} />
-              : <EmbedBlock html={gd.map} height={260} padding={64} type="map" />}
-          </View>
-        );
-      }
+      case 'map':
+        return <View style={styles.mapWrap}><MapPanel html={hasGoogleMap ? gd.map : null} summits={content?.summits} title={ld.title} /></View>;
       default: return null;
     }
   }

@@ -10,6 +10,7 @@ import { loadMountRoutesByMassifData, saveMountRoutesByMassifData } from '../../
 import MountCard from "../../components/cards/mount_route_card_component";
 import Article_list_header_text from "../../components/article_list_header_text_component";
 import RegionGroupControls, { RegionSectionHeader } from "../../components/RegionGroupControls";
+import RegionHeader from "../../components/guide/RegionHeader";
 import { regionOptionsFor, filterByRegion, regionSections } from "../../utils/regionSections";
 import EmptyState from "../../components/EmptyState";
 import Preloader from "../../components/Preloader";
@@ -101,6 +102,21 @@ export default function App({ route }) {
     return { massifs: names, massifOrder: order };
   }, [byMassif]);
 
+  // Massif header (as MountaineeringListComponent): short description in the
+  // grouped list, the full text once one massif is picked; the map opens
+  // Google + the massif's summits on OpenStreetMap.
+  const massifInfo = useMemo(() => {
+    const info = {};
+    for (const group of byMassif) {
+      const gd = group.mount?.global_data;
+      if (gd?.id == null) continue;
+      const ld = group.mount.locale_data || {};
+      info[gd.id] = { text: ld.short_description, fullText: ld.text || ld.short_description, map: gd.map, mountId: gd.id };
+    }
+    return info;
+  }, [byMassif]);
+  const infoOf = (id) => massifInfo[id];
+
   const massifOf = (item) => item._massifKey;
   const otherLabel = t('filter.other_massif');
   const massifOptions = useMemo(
@@ -132,7 +148,7 @@ export default function App({ route }) {
       <SectionList
         sections={sections}
         stickySectionHeadersEnabled={false}
-        renderSectionHeader={RegionSectionHeader}
+        renderSectionHeader={({ section }) => <RegionSectionHeader section={section} infoOf={infoOf} />}
         keyExtractor={(item) => item.global_data.id.toString()}
         ListHeaderComponent={
           <View>
@@ -153,6 +169,13 @@ export default function App({ route }) {
               searching={!!query.trim()}
               groupLabel={t('site.guide.group.by_mountain')}
             />
+            {activeMassif != null && !!massifs[activeMassif] && (
+              <RegionHeader
+                title={massifs[activeMassif]}
+                count={visibleRoutes.length}
+                info={massifInfo[activeMassif] && { ...massifInfo[activeMassif], text: massifInfo[activeMassif].fullText }}
+              />
+            )}
           </View>
         }
         renderItem={({ item }) => <MountCard cardData={item} />}

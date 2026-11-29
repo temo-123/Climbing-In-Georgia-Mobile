@@ -12,6 +12,7 @@ import OutdoorCard from "../../components/cards/outdoor_card_component";
 import Article_list_header_text from "../../components/article_list_header_text_component";
 import RoutesQuantityText from "../../components/Routes_and_sectors/Sport_sector/roures_quantyti_text_component";
 import RegionGroupControls, { RegionSectionHeader } from "../../components/RegionGroupControls";
+import RegionHeader from "../../components/guide/RegionHeader";
 import EmptyState from "../../components/EmptyState";
 import Preloader from "../../components/Preloader";
 import OfflineBanner from "../../components/OfflineBanner";
@@ -24,7 +25,7 @@ import ListSearchBar from "../../components/ListSearchBar";
 import { searchItems } from "../../utils/listSearch";
 import RouteAuthorsModal from "../../components/RouteAuthorsModal";
 import Button from "../../components/ui/Button";
-import { useRegions } from "../../utils/useRegions";
+import { useRegionsWithInfo } from "../../utils/useRegions";
 import { regionOptionsFor, filterByRegion, regionSections } from "../../utils/regionSections";
 
 export default function App() {
@@ -38,7 +39,7 @@ export default function App() {
   const [authorsVisible, setAuthorsVisible] = useState(false);
   const [selectedRegion, setSelectedRegion] = useState(null);
   const [flat, setFlat] = useState(false);
-  const siteRegions = useRegions();
+  const [siteRegions, siteRegionInfo] = useRegionsWithInfo();
   const [query, setQuery] = useState('');
   const description = useSiteDescription('outdoor');
 
@@ -101,6 +102,18 @@ export default function App() {
     return { ...fromGroups, ...siteRegions };
   }, [byRegion, siteRegions]);
 
+  // Region header text + map: get_spots_by_regions carries them on each
+  // group (also offline, from its cache); get_local_regions fills the rest.
+  const regionInfo = useMemo(() => {
+    const info = { ...siteRegionInfo };
+    for (const group of byRegion) {
+      const r = group.region;
+      if (r && r.name !== 'other' && (r.text || r.map)) info[r.id] = { text: r.text, map: r.map };
+    }
+    return info;
+  }, [byRegion, siteRegionInfo]);
+  const infoOf = (id) => regionInfo[id];
+
   const regionOf = (item) => item._regionKey;
   const otherLabel = t('filter.other_region');
   const regionOptions = useMemo(
@@ -129,7 +142,7 @@ export default function App() {
       <SectionList
         sections={sections}
         stickySectionHeadersEnabled={false}
-        renderSectionHeader={RegionSectionHeader}
+        renderSectionHeader={({ section }) => <RegionSectionHeader section={section} infoOf={infoOf} />}
         keyExtractor={(item) => item.global_data.id.toString()}
         ListHeaderComponent={
           <View>
@@ -158,6 +171,9 @@ export default function App() {
               onFlat={setFlat}
               searching={!!query.trim()}
             />
+            {selectedRegion != null && !!regions[selectedRegion] && (
+              <RegionHeader title={regions[selectedRegion]} count={visibleSpots.length} info={infoOf(selectedRegion)} />
+            )}
           </View>
         }
         renderItem={({ item }) => <OutdoorCard cardData={item} />}

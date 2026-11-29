@@ -6,7 +6,7 @@ import { useSiteDescription } from '../../utils/useSiteData';
 import { useLocale } from '../../utils/LocaleContext';
 import { useNetwork } from '../../utils/NetworkContext';
 import { loadOfflineData, saveOfflineData, OFFLINE_KEYS } from '../../utils/offlineStorage';
-import { useRegions, regionIdsOf } from '../../utils/useRegions';
+import { useRegionsWithInfo, regionIdsOf } from '../../utils/useRegions';
 import { searchItems } from '../../utils/listSearch';
 import { regionOptionsFor, filterByRegion, regionSections } from '../../utils/regionSections';
 
@@ -22,6 +22,7 @@ import FavoritesStrip from "../../components/guide/FavoritesStrip";
 import RecentlyViewed from "../../components/guide/RecentlyViewed";
 import ListSearchBar from "../../components/ListSearchBar";
 import RegionGroupControls, { RegionSectionHeader } from "../../components/RegionGroupControls";
+import RegionHeader from "../../components/guide/RegionHeader";
 
 export default function App() {
   const { t } = useTranslation();
@@ -32,7 +33,8 @@ export default function App() {
   const [isOffline, setIsOffline] = useState(false);
   const [noCache, setNoCache] = useState(false);
   const description = useSiteDescription('ice');
-  const regions = useRegions();
+  const [regions, regionInfo] = useRegionsWithInfo();
+  const infoOf = (id) => regionInfo[id];
   const [query, setQuery] = useState('');
   const [region, setRegion] = useState(null);
   const [flat, setFlat] = useState(false);
@@ -101,7 +103,7 @@ export default function App() {
       <SectionList
         sections={sections}
         stickySectionHeadersEnabled={false}
-        renderSectionHeader={RegionSectionHeader}
+        renderSectionHeader={({ section }) => <RegionSectionHeader section={section} infoOf={infoOf} />}
         keyExtractor={(item) => item.global_data.id.toString()}
         ListHeaderComponent={
           <View>
@@ -122,6 +124,9 @@ export default function App() {
               onFlat={setFlat}
               searching={!!query.trim()}
             />
+            {region != null && !!regions[region] && (
+              <RegionHeader title={regions[region]} count={visible.length} info={infoOf(region)} />
+            )}
           </View>
         }
         renderItem={({ item }) => <IceCard cardData={item} />}

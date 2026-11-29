@@ -3,14 +3,12 @@ import { StyleSheet, View, TouchableOpacity, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import { faEye } from '@fortawesome/free-solid-svg-icons';
-import IframeRenderer, { iframeModel } from '@native-html/iframe-plugin';
 import WebView from 'react-native-webview';
 import HtmlContent from '../HtmlContent';
 import { composeGeneralInfo, isCollapsedGeneralInfo } from '../../utils/generalInfo';
 import { COLORS, FONTS } from '../../assets/styles/styles';
 
-const renderers = { iframe: IframeRenderer };
-const customHTMLElementModels = { iframe: iframeModel };
+import { iframeRenderers as renderers, iframeModels as customHTMLElementModels } from '../map/iframeRenderers';
 const renderersProps = {
   iframe: {
     scalesPageToFit: true,

@@ -48,6 +48,7 @@ export function regionSections(items, regionOf, regions, grouped, otherLabel, or
       return (ia < 0 ? seq.length : ia) - (ib < 0 ? seq.length : ib);
     })
     .map(([id, data]) => ({
+      id,
       key: String(id),
       title: id === OTHER_REGION ? otherLabel : (regions[id] ?? otherLabel),
       count: data.length,
