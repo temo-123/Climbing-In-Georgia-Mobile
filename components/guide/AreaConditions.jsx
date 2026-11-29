@@ -8,6 +8,7 @@ import {
   faBullhorn, faPaperPlane, faClock, faTrashCan,
 } from '@fortawesome/free-solid-svg-icons';
 import api, { API_BASE_URL } from '../../utils/api';
+import { loadOfflineData, saveOfflineData, areaReportsKey } from '../../utils/offlineStorage';
 import { useAuth, useAccount } from '../../utils/AuthContext';
 import { useLocale } from '../../utils/LocaleContext';
 import { timeAgo } from '../../utils/timeAgo';
@@ -58,8 +59,16 @@ export default function AreaConditions({ articleId, category = 'outdoor' }) {
   const load = useCallback(() => {
     if (!articleId) return;
     api.get(`${API_BASE_URL}/get_area_report/get_area_reports/${articleId}`)
-      .then(({ data }) => setReports(Array.isArray(data) ? data : []))
-      .catch(() => setReports((r) => r ?? []));
+      .then(({ data }) => {
+        const list = Array.isArray(data) ? data : [];
+        setReports(list);
+        saveOfflineData(areaReportsKey(articleId), list);
+      })
+      // Offline: the reports as of the offline download / last visit.
+      .catch(async () => {
+        const cached = await loadOfflineData(areaReportsKey(articleId));
+        setReports((r) => r ?? (Array.isArray(cached) ? cached : []));
+      });
   }, [articleId]);
 
   useEffect(() => { load(); }, [load]);

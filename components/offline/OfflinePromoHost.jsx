@@ -12,7 +12,9 @@ import Button from '../ui/Button';
 import { SCENES } from '../ui/scenes';
 import { useAuth } from '../../utils/AuthContext';
 import { useNetwork } from '../../utils/NetworkContext';
-import { getLastDownloadTime } from '../../utils/offlineStorage';
+import { getLastDownloadTime, checkOfflineUpdates } from '../../utils/offlineStorage';
+import { useLocale } from '../../utils/LocaleContext';
+import { changedPartsLabel } from '../../utils/useOfflineStatus';
 import { accountOfflineDownload } from '../../utils/offlineAccountSync';
 import { COLORS, FONTS, RADII } from '../../assets/styles/styles';
 
@@ -22,8 +24,11 @@ import { COLORS, FONTS, RADII } from '../../assets/styles/styles';
 //    downloaded on this phone and no download time on the account). Never on
 //    the very first app open, at most every PROMO_GAP_DAYS, and only on a
 //    random PROMO_CHANCE of the starts after that. "Don't show again" stops it.
-// 2. Update reminder — a small card when this phone's download is older than
-//    STALE_DAYS, at most every UPDATE_GAP_DAYS.
+// 2. "New offline data" card — when this phone has a download and the site
+//    has changed since (checkOfflineUpdates: edited / new articles, new
+//    kinds of offline data in this app version, a failed part). Checked at
+//    most once a day, and shown once per new set of changes (K.updateSig),
+//    so it doesn't nag about the same update.
 // Never while offline or on the login / register screens.
 //
 // Storage keys must NOT start with '@offline_' — clearOfflineData() removes
@@ -32,12 +37,13 @@ const K = {
   opens: '@promo_app_opens',
   promoLast: '@promo_offline_last_shown',
   promoNever: '@promo_offline_never',
-  updateLast: '@promo_offline_update_last_shown',
+  updateLast: '@promo_offline_update_last_checked',
+  updateSig: '@promo_offline_update_sig',
 };
 const PROMO_CHANCE = 0.35;
 const PROMO_GAP_DAYS = 3;
-const STALE_DAYS = 30;
-const UPDATE_GAP_DAYS = 7;
+const UPDATE_CHECK_GAP_DAYS = 1;
+const NUDGE_STATES = ['updates', 'new_kinds', 'incomplete'];
 const DELAY_MS = 9000;
 const DAY = 86400000;
 const QUIET_ROUTES = ['login', 'register', 'forgot_password', 'social_create_password', 'offline_mode', 'submit_ascent', 'qr_scanner'];
@@ -54,6 +60,9 @@ export default function OfflinePromoHost({ navigationRef }) {
   const insets = useSafeAreaInsets();
   const { user, isLoading } = useAuth();
   const { isOffline } = useNetwork();
+  const { locale } = useLocale();
+  const localeRef = useRef(locale);
+  localeRef.current = locale;
   const [show, setShow] = useState(null); // 'promo' | { type: 'update', days }
   const decided = useRef(false);
   const userRef = useRef(user);
@@ -82,11 +91,16 @@ export default function OfflinePromoHost({ navigationRef }) {
       try { localIso = await getLastDownloadTime(); } catch {}
 
       if (localIso) {
-        const age = now - new Date(localIso).getTime();
-        if (age >= STALE_DAYS * DAY && now - (await getNum(K.updateLast)) >= UPDATE_GAP_DAYS * DAY) {
-          await setNum(K.updateLast, now);
-          if (!cancelled) setShow({ type: 'update', days: Math.floor(age / DAY) });
-        }
+        if (now - (await getNum(K.updateLast)) < UPDATE_CHECK_GAP_DAYS * DAY) return;
+        await setNum(K.updateLast, now);
+        const res = await checkOfflineUpdates(localeRef.current).catch(() => null);
+        if (cancelled || !res || !NUDGE_STATES.includes(res.state)) return;
+        const sig = `${res.state}|${(res.changed || []).join(',')}|${localIso}`;
+        let seen = null;
+        try { seen = await AsyncStorage.getItem(K.updateSig); } catch {}
+        if (seen === sig) return;
+        try { await AsyncStorage.setItem(K.updateSig, sig); } catch {}
+        if (!cancelled && !QUIET_ROUTES.includes(currentRoute())) setShow({ type: 'update', state: res.state, changed: res.changed || [] });
         return;
       }
 
@@ -165,13 +179,17 @@ export default function OfflinePromoHost({ navigationRef }) {
     );
   }
 
-  // Small "update your offline data" card.
+  // Small "new offline data" card.
   return (
     <View style={[styles.update, { bottom: insets.bottom + 16 }]}>
       <View style={styles.updateIcon}><FontAwesomeIcon icon={faRotate} size={14} color={COLORS.ink} /></View>
       <View style={styles.flex}>
-        <Text style={styles.updateTitle}>{t('offline_promo.update_title')}</Text>
-        <Text style={styles.updateText}>{t('offline_promo.update_text', { days: show.days })}</Text>
+        <Text style={styles.updateTitle}>{t('offline_screen.new_data')}</Text>
+        <Text style={styles.updateText}>
+          {show.state === 'updates'
+            ? t('offline_promo.new_data_text', { parts: changedPartsLabel(t, show.changed) })
+            : show.state === 'new_kinds' ? t('offline_promo.new_kinds_text') : t('offline_screen.incomplete')}
+        </Text>
         <View style={styles.updateBtns}>
           <Button small block={false} variant="hold" title={t('offline_promo.update_btn')} onPress={download} />
           <Button small block={false} variant="ghost" title={t('account.later')} onPress={close} />

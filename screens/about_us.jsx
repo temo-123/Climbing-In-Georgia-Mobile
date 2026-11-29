@@ -1,5 +1,6 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import api, { corsUrl, API_BASE_URL } from '../utils/api';
+import { loadOfflineData, saveOfflineData, OFFLINE_KEYS } from '../utils/offlineStorage';
 import { StatusBar } from 'expo-status-bar';
 import {
   StyleSheet, Text, View, ScrollView, TouchableOpacity,
@@ -63,8 +64,15 @@ export default function App() {
 
   useEffect(() => {
     api.get(corsUrl(`${API_BASE_URL}/get_site_social_links/get_site_social_links`))
-      .then(({ data }) => setSocialLinks(Array.isArray(data) ? data : []))
-      .catch(() => {});
+      .then(({ data }) => {
+        const list = Array.isArray(data) ? data : [];
+        setSocialLinks(list);
+        saveOfflineData(OFFLINE_KEYS.social_links, list);
+      })
+      .catch(async () => {
+        const cached = await loadOfflineData(OFFLINE_KEYS.social_links);
+        if (Array.isArray(cached)) setSocialLinks(cached);
+      });
   }, []);
 
   if (isLoading) return <Preloader />;

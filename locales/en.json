@@ -71,7 +71,33 @@
     "how_title": "How it works",
     "how_1": "• Tap the button while online to save data to your device",
     "how_2": "• When offline, all lists, articles, and images will use the cached data automatically",
-    "how_3": "• Re-download anytime to get the latest content"
+    "how_3": "• Re-download anytime to get the latest content",
+    "checking": "Checking your offline data…",
+    "all_downloaded": "All data is downloaded",
+    "all_downloaded_text": "Your offline guidebook is up to date (downloaded {{date}}). Nothing new to download.",
+    "new_data": "New data is available",
+    "new_data_text": "Changed on the site since your download ({{date}}): {{parts}}.",
+    "new_kinds_text": "Offline mode now also saves gym hours, comments, area conditions, region info and map pins. Your download ({{date}}) doesn't have them yet.",
+    "other_language": "Your offline data is in another language",
+    "other_language_text": "It was downloaded ({{date}}) for the other app language. Download it in this language too.",
+    "incomplete": "Some data didn't download",
+    "incomplete_text": "Part of your last download ({{date}}) failed. Try again to complete it.",
+    "check_failed": "Couldn't check for updates right now.",
+    "offline_text": "You're offline — the app uses this download. Connect to the internet to check for updates.",
+    "check_again": "Check again",
+    "download_updates_btn": "Download new data",
+    "download_language_btn": "Download in this language",
+    "retry_btn": "Try again",
+    "download_again_btn": "Download again",
+    "part_outdoor": "Outdoor spots",
+    "part_ice": "Ice climbing",
+    "part_indoor": "Climbing gyms",
+    "part_mount_route": "Mountain routes",
+    "part_other": "Other activities",
+    "part_events": "Events",
+    "part_site": "Site info",
+    "part_summits": "Summits",
+    "part_regions": "Regions"
   },
   "banner": {
     "offline": "Offline mode — showing cached data"
@@ -594,9 +620,9 @@
     "free_note": "Free — an account is needed to download offline data.",
     "have_account": "I already have an account — log in",
     "never": "Don't show again",
-    "update_title": "Update your offline guidebook",
-    "update_text": "Your offline data is {{days}} days old — new routes and changes are missing.",
-    "update_btn": "Update now"
+    "update_btn": "Update now",
+    "new_data_text": "Changed since your offline download: {{parts}}.",
+    "new_kinds_text": "Offline mode can now save gym hours, comments, area conditions and map pins too."
   },
   "block": {
     "button": "Block",

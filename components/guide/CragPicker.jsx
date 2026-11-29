@@ -5,6 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import { faWandMagicSparkles, faChevronDown, faChevronUp, faArrowRight } from '@fortawesome/free-solid-svg-icons';
 import api, { API_BASE_URL, imgUri, IMG_BASES } from '../../utils/api';
+import { loadOfflineData, saveOfflineData, OFFLINE_KEYS } from '../../utils/offlineStorage';
 import { GRADE_BANDS } from '../../utils/routeFilters';
 import CachedImage from '../CachedImage';
 import ChoiceChips from '../ui/ChoiceChips';
@@ -35,8 +36,16 @@ export default function CragPicker({ areas }) {
     setOpen(next);
     if (next && profiles === null) {
       api.get(`${API_BASE_URL}/get_outdoor/get_area_profiles`)
-        .then(({ data }) => setProfiles(Array.isArray(data) ? data : []))
-        .catch(() => setProfiles([]));
+        .then(({ data }) => {
+          const list = Array.isArray(data) ? data : [];
+          setProfiles(list);
+          saveOfflineData(OFFLINE_KEYS.area_profiles, list);
+        })
+        // Offline: the copy from the offline download.
+        .catch(async () => {
+          const cached = await loadOfflineData(OFFLINE_KEYS.area_profiles);
+          setProfiles(Array.isArray(cached) ? cached : []);
+        });
     }
   }
 

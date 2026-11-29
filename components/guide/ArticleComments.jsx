@@ -7,6 +7,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import api, { API_BASE_URL } from '../../utils/api';
+import { loadOfflineData, saveOfflineData, commentsKey } from '../../utils/offlineStorage';
 import { useAuth, useAccount } from '../../utils/AuthContext';
 import { useLocale } from '../../utils/LocaleContext';
 import { withRecaptchaRetry, isRecaptchaFailure } from '../../utils/recaptcha';
@@ -122,8 +123,17 @@ export default function ArticleComments({ articleId }) {
     if (!articleId) return;
     setRefreshing(true);
     api.get(`${API_BASE_URL}/get_article/get_guide_comment/get_article_comments/${articleId}`)
-      .then(({ data }) => setList(Array.isArray(data) ? data : []))
-      .catch(() => setList((l) => l ?? []))
+      .then(({ data }) => {
+        const items = Array.isArray(data) ? data : [];
+        setList(items);
+        saveOfflineData(commentsKey(articleId), items);
+      })
+      // Offline: comments as of the offline download / last visit (read-only;
+      // posting needs the internet anyway).
+      .catch(async () => {
+        const cached = await loadOfflineData(commentsKey(articleId));
+        setList((l) => l ?? (Array.isArray(cached) ? cached : []));
+      })
       .finally(() => setRefreshing(false));
   }, [articleId]);
 

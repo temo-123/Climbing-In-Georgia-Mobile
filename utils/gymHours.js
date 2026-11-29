@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import api, { API_BASE_URL, corsUrl } from './api';
+import { loadOfflineData, saveOfflineData, OFFLINE_KEYS } from './offlineStorage';
 
 // Port of the website's services/guide/gymHours.js. A gym has either the
 // same hours every day (global_data.open_time / closed_time) or hours per
@@ -99,8 +100,16 @@ export function useAllGymHours() {
       .then(({ data }) => {
         allCache = data && typeof data === 'object' && !Array.isArray(data) ? data : {};
         setAll(allCache);
+        saveOfflineData(OFFLINE_KEYS.gym_hours, allCache);
       })
-      .catch(() => {});
+      // Offline: the copy from the offline download / last online visit.
+      .catch(async () => {
+        const cached = await loadOfflineData(OFFLINE_KEYS.gym_hours);
+        if (cached && typeof cached === 'object' && !Array.isArray(cached)) {
+          allCache = allCache || cached;
+          setAll(allCache);
+        }
+      });
   }, []);
   return all;
 }
@@ -110,6 +119,8 @@ export async function fetchGymWeek(articleId) {
     const { data } = await api.get(corsUrl(`${API_BASE_URL}/get_gym_hours/${articleId}`));
     return data?.week || null;
   } catch {
-    return allCache?.[articleId] || null;
+    if (allCache?.[articleId]) return allCache[articleId];
+    const cached = await loadOfflineData(OFFLINE_KEYS.gym_hours);
+    return cached?.[articleId] || null;
   }
 }

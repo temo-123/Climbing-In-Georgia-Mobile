@@ -5,6 +5,7 @@ import { mapSrc, googleOpenUrl, mapFieldFeatures, summitFeatures, myMapsId, pbPo
 import { openArticle } from '../../utils/articleRoutes';
 import { articleCards, findCard, slugKey, CARD_CATEGORIES } from '../../utils/articleCards';
 import { useLocale } from '../../utils/LocaleContext';
+import { loadSummitsByMountData } from '../../utils/offlineStorage';
 
 // Everything a map view needs from one map field (+ optional summits):
 // - google:   the embed src (Google tab), or null
@@ -61,9 +62,14 @@ export function useMapData({ html, summits, mountId, self, matchTitles = false, 
     let alive = true;
     api.get(corsUrl(`${API_BASE_URL}/summit/list_filtered/${mountId}`))
       .then(({ data }) => { if (alive) setLoadedSummits(Array.isArray(data) ? data : []); })
-      .catch(() => { if (alive) setLoadedSummits([]); });
+      // Offline: that massif's summits from the summits-by-massif copy.
+      .catch(async () => {
+        const groups = await loadSummitsByMountData(locale);
+        const g = Array.isArray(groups) ? groups.find((x) => String(x?.mount?.id) === String(mountId)) : null;
+        if (alive) setLoadedSummits(g?.summits || []);
+      });
     return () => { alive = false; };
-  }, [mountId, summits, enabled]);
+  }, [mountId, summits, enabled, locale]);
 
   // Card lookups for every article category the pins link to (all of them
   // with matchTitles).

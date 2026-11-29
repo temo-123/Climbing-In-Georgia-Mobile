@@ -13,7 +13,25 @@ export const OFFLINE_KEYS = {
   site_data:    '@offline_site_data',
   summits:      '@offline_summits',
   download_time:'@offline_download_time',
+  // Newer blocks (see EXTRA_ENDPOINTS / per-article extras below).
+  gym_hours:    '@offline_gym_hours',
+  area_profiles:'@offline_area_profiles',
+  social_links: '@offline_social_links',
+  manifest:     '@offline_manifest',
 };
+
+// Per-article caches of the newer blocks (written online by the components
+// too, read when the request fails).
+export const commentsKey = (articleId) => `@offline_comments_${articleId}`;
+export const areaReportsKey = (articleId) => `@offline_area_reports_${articleId}`;
+export const regionsKey = (locale) => `@regions_${locale}`; // utils/useRegions.js
+
+// Bump when the download gains new kinds of data: phones whose download is
+// older are told new data is available (checkOfflineUpdates → 'new_kinds').
+//   1 — lists, articles, sectors, summits, images (before versioning)
+//   2 — + regions, gym hours, crag-picker profiles, social links, comments,
+//         area conditions, summits by massif, map pins
+export const OFFLINE_DATA_VERSION = 2;
 
 const GALLERY_BASE    = IMG_BASES.gallery;
 const SECTOR_IMG_BASE = IMG_BASES.sector;
@@ -62,16 +80,28 @@ async function withTimeout(requestFn, ms, label) {
   }
 }
 
+// `part` = which area of the guidebook an endpoint belongs to — the names
+// the update check reports ("Outdoor spots, Events changed").
 function buildListEndpoints(locale) {
   return [
-    { key: OFFLINE_KEYS.outdoor,     url: `${API_BASE_URL}/get_article/get_locale_articles/outdoor/${locale}`,     label: 'Outdoor Spots' },
-    { key: OFFLINE_KEYS.ice,         url: `${API_BASE_URL}/get_article/get_locale_articles/ice/${locale}`,         label: 'Ice Climbing' },
-    { key: OFFLINE_KEYS.indoor,      url: `${API_BASE_URL}/get_article/get_locale_articles/indoor/${locale}`,      label: 'Indoor Gyms' },
-    { key: OFFLINE_KEYS.mount_route, url: `${API_BASE_URL}/get_article/get_locale_articles/mount_route/${locale}`, label: 'Mountain Routes' },
-    { key: OFFLINE_KEYS.other,       url: `${API_BASE_URL}/get_article/get_locale_articles/other/${locale}`,       label: 'Other Activities' },
-    { key: OFFLINE_KEYS.events,      url: `${API_BASE_URL}/get_event/get_event_on_site_list/${locale}`,            label: 'Events' },
-    { key: OFFLINE_KEYS.site_data,   url: `${API_BASE_URL}/get_site_data/get_site_locale_data_for_site/${locale}`, label: 'Site Data' },
-    { key: OFFLINE_KEYS.summits,     url: `${API_BASE_URL}/summit/list`,                                           label: 'Summits' },
+    { key: OFFLINE_KEYS.outdoor,     part: 'outdoor',     url: `${API_BASE_URL}/get_article/get_locale_articles/outdoor/${locale}`,     label: 'Outdoor Spots' },
+    { key: OFFLINE_KEYS.ice,         part: 'ice',         url: `${API_BASE_URL}/get_article/get_locale_articles/ice/${locale}`,         label: 'Ice Climbing' },
+    { key: OFFLINE_KEYS.indoor,      part: 'indoor',      url: `${API_BASE_URL}/get_article/get_locale_articles/indoor/${locale}`,      label: 'Indoor Gyms' },
+    { key: OFFLINE_KEYS.mount_route, part: 'mount_route', url: `${API_BASE_URL}/get_article/get_locale_articles/mount_route/${locale}`, label: 'Mountain Routes' },
+    { key: OFFLINE_KEYS.other,       part: 'other',       url: `${API_BASE_URL}/get_article/get_locale_articles/other/${locale}`,       label: 'Other Activities' },
+    { key: OFFLINE_KEYS.events,      part: 'events',      url: `${API_BASE_URL}/get_event/get_event_on_site_list/${locale}`,            label: 'Events' },
+    { key: OFFLINE_KEYS.site_data,   part: 'site',        url: `${API_BASE_URL}/get_site_data/get_site_locale_data_for_site/${locale}`, label: 'Site Data' },
+    { key: OFFLINE_KEYS.summits,     part: 'summits',     url: `${API_BASE_URL}/summit/list`,                                           label: 'Summits' },
+  ];
+}
+
+// Small site-wide data of the newer blocks.
+function buildExtraEndpoints(locale) {
+  return [
+    { key: regionsKey(locale),         part: 'regions', url: `${API_BASE_URL}/get_region/get_local_regions/${locale}`,       label: 'Regions' },
+    { key: OFFLINE_KEYS.gym_hours,     part: 'indoor',  url: `${API_BASE_URL}/get_gym_hours/all`,                            label: 'Gym hours' },
+    { key: OFFLINE_KEYS.area_profiles, part: 'outdoor', url: `${API_BASE_URL}/get_outdoor/get_area_profiles`,                label: 'Crag picker' },
+    { key: OFFLINE_KEYS.social_links,  part: 'site',    url: `${API_BASE_URL}/get_site_social_links/get_site_social_links`, label: 'Social links' },
   ];
 }
 
@@ -155,7 +185,7 @@ function buildArticleConfigs(locale) {
 // Account data (token, ascent queue, favourites, logbook caches, locale,
 // recently viewed) is deliberately not in here.
 const GUIDE_CACHE_PREFIXES = [
-  '@offline_', '@article_', '@sectors_', '@spot_rocks_images_', '@route_images_',
+  '@offline_',  // incl. manifest, gym hours, comments, area reports… '@article_', '@sectors_', '@spot_rocks_images_', '@route_images_',
   '@massive_', '@outdoor_by_region_', '@mount_routes_by_massif_', '@summits_by_mount_', '@summit_', '@regions_',
   '@kml_',
 ];
@@ -383,6 +413,14 @@ export async function downloadAllData(locale = 'en', onProgress) {
 
   const cachedLists = {};
   const allImageUrls = [];
+  // Fingerprints of what was saved, for the update check (checkOfflineUpdates).
+  const hashes = {};
+  let extrasCompleted = 0;
+  let extrasFailed = 0;
+  let commentsCompleted = 0;
+  let commentsFailed = 0;
+  let areaReportsCompleted = 0;
+  let areaReportsFailed = 0;
   // Capture what actually failed, since the try/catch below would otherwise
   // silently discard the real error — surfaced via the result object and
   // shown on the offline download screen in dev builds only.
@@ -396,6 +434,7 @@ export async function downloadAllData(locale = 'en', onProgress) {
       );
       await saveOfflineData(ep.key, data);
       cachedLists[ep.key] = data;
+      hashes[ep.key] = fingerprint(data);
       listCompleted++;
     } catch (err) {
       listFailed++;
@@ -410,9 +449,9 @@ export async function downloadAllData(locale = 'en', onProgress) {
   // Phase 1.5: Region/massif-grouped lists — powers the filter UI on the
   // outdoor and mountain-route list screens while offline.
   const GROUPED_ENDPOINTS = [
-    { label: 'Outdoor by Region', url: `${API_BASE_URL}/get_outdoor/get_spots_by_regions/${locale}`, save: saveOutdoorByRegionData },
-    { label: 'Mount Routes by Massif', url: `${API_BASE_URL}/get_mount_route/get_mount_routes_by_maunt/${locale}`, save: saveMountRoutesByMassifData },
-    { label: 'Summits by Massif', url: `${API_BASE_URL}/summit/list_by_mount/${locale}`, save: saveSummitsByMountData },
+    { id: 'outdoor_by_region', part: 'outdoor', label: 'Outdoor by Region', url: `${API_BASE_URL}/get_outdoor/get_spots_by_regions/${locale}`, save: saveOutdoorByRegionData },
+    { id: 'mount_routes_by_massif', part: 'mount_route', label: 'Mount Routes by Massif', url: `${API_BASE_URL}/get_mount_route/get_mount_routes_by_maunt/${locale}`, save: saveMountRoutesByMassifData },
+    { id: 'summits_by_mount', part: 'summits', label: 'Summits by Massif', url: `${API_BASE_URL}/summit/list_by_mount/${locale}`, save: saveSummitsByMountData },
   ];
   const groupedData = [];
   for (const ep of GROUPED_ENDPOINTS) {
@@ -423,6 +462,7 @@ export async function downloadAllData(locale = 'en', onProgress) {
       );
       await ep.save(locale, data);
       groupedData.push(data);
+      hashes[ep.id] = fingerprint(data);
       groupedListsCompleted++;
     } catch (err) {
       groupedListsFailed++;
@@ -430,6 +470,27 @@ export async function downloadAllData(locale = 'en', onProgress) {
         phase: 'grouped-list', label: ep.label, url: ep.url,
         message: err?.message, status: err?.response?.status, data: err?.response?.data,
       });
+    }
+  }
+
+  // Phase 1.6: small site-wide data of the newer blocks — region headers
+  // (ice / indoor lists), gym hours + open-now badges, the crag picker, the
+  // About page's social links.
+  const EXTRA_ENDPOINTS = buildExtraEndpoints(locale);
+  for (const ep of EXTRA_ENDPOINTS) {
+    if (onProgress) onProgress({ currentLabel: ep.label, phase: 'extras' });
+    try {
+      const { data } = await withTimeout(
+        (signal) => api.get(corsUrl(ep.url), { signal }), 20000, ep.label,
+      );
+      if (typeof data === 'string') throw new Error('not JSON'); // SPA HTML shell
+      await saveOfflineData(ep.key, data);
+      cachedLists[ep.key] = data;
+      hashes[ep.key] = fingerprint(data);
+      extrasCompleted++;
+    } catch (err) {
+      extrasFailed++;
+      debugErrors.push({ phase: 'extras', label: ep.label, url: ep.url, message: err?.message, status: err?.response?.status });
     }
   }
 
@@ -477,6 +538,33 @@ export async function downloadAllData(locale = 'en', onProgress) {
         ));
       } catch (_) {
         articleFailed++;
+      }
+
+      // Comments (every guide article) and area conditions (outdoor / ice):
+      // read-only offline. They use the article's own id, also for indoor /
+      // other articles whose config has no getId.
+      const ownId = item.global_data?.id;
+      if (ownId && config.type !== 'event') {
+        try {
+          const { data } = await withTimeout(
+            (signal) => api.get(corsUrl(`${API_BASE_URL}/get_article/get_guide_comment/get_article_comments/${ownId}`), { signal }),
+            20000, `comments:${urlKey}`,
+          );
+          if (Array.isArray(data)) { await saveOfflineData(commentsKey(ownId), data); commentsCompleted++; }
+        } catch (_) {
+          commentsFailed++;
+        }
+      }
+      if (ownId && (config.type === 'outdoor' || config.type === 'ice')) {
+        try {
+          const { data } = await withTimeout(
+            (signal) => api.get(corsUrl(`${API_BASE_URL}/get_area_report/get_area_reports/${ownId}`), { signal }),
+            20000, `area_reports:${urlKey}`,
+          );
+          if (Array.isArray(data)) { await saveOfflineData(areaReportsKey(ownId), data); areaReportsCompleted++; }
+        } catch (_) {
+          areaReportsFailed++;
+        }
       }
 
       if (config.type === 'mount_route' && articleId) {
@@ -653,9 +741,21 @@ export async function downloadAllData(locale = 'en', onProgress) {
 
   const totalCompleted = listCompleted + articleCompleted + sectorsCompleted
     + spotRocksImagesCompleted + massiveCompleted + routeImagesCompleted + groupedListsCompleted
-    + summitsCompleted + summitRoutesCompleted + summitAscentsCompleted;
+    + summitsCompleted + summitRoutesCompleted + summitAscentsCompleted
+    + extrasCompleted + commentsCompleted + areaReportsCompleted;
   if (totalCompleted > 0) {
-    await saveOfflineData(OFFLINE_KEYS.download_time, new Date().toISOString());
+    const at = new Date().toISOString();
+    await saveOfflineData(OFFLINE_KEYS.download_time, at);
+    // What this download contains, for checkOfflineUpdates. `partial` only
+    // counts the lists: per-item misses (a summit without routes yet…) are
+    // normal and shouldn't keep saying "incomplete".
+    await saveOfflineData(OFFLINE_KEYS.manifest, {
+      version: OFFLINE_DATA_VERSION,
+      locale,
+      at,
+      hashes,
+      partial: listFailed + groupedListsFailed + extrasFailed > 0,
+    });
   }
 
   return {
@@ -669,11 +769,78 @@ export async function downloadAllData(locale = 'en', onProgress) {
     summitsCompleted, summitsFailed,
     summitRoutesCompleted, summitRoutesFailed,
     summitAscentsCompleted, summitAscentsFailed,
+    extrasCompleted, extrasFailed,
+    commentsCompleted, commentsFailed,
+    areaReportsCompleted, areaReportsFailed,
     imagesCompleted,
     mapsCompleted,
     completed: totalCompleted,
     failed: listFailed + articleFailed + sectorsFailed + spotRocksImagesFailed + massiveFailed
-      + routeImagesFailed + groupedListsFailed + summitsFailed + summitRoutesFailed + summitAscentsFailed,
+      + routeImagesFailed + groupedListsFailed + summitsFailed + summitRoutesFailed + summitAscentsFailed
+      + extrasFailed,
     debugErrors,
   };
+}
+
+// --- Update check ---------------------------------------------------------
+
+// Short, stable fingerprint of an API answer (djb2 over its JSON). The lists
+// come back byte-identical while nothing changed, so a different
+// fingerprint = something in that part of the guidebook was edited / added.
+function fingerprint(data) {
+  const str = JSON.stringify(data ?? null);
+  let h = 5381;
+  for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+  return `${(h >>> 0).toString(36)}:${str.length}`;
+}
+
+// The answers the update check compares: every list, the region / massif
+// groupings that carry route counts, and the small site-wide extras.
+// Comments and area conditions aren't watched (they change all the time).
+function buildWatchEndpoints(locale) {
+  const grouped = [
+    { id: 'outdoor_by_region', part: 'outdoor', url: `${API_BASE_URL}/get_outdoor/get_spots_by_regions/${locale}` },
+    { id: 'summits_by_mount', part: 'summits', url: `${API_BASE_URL}/summit/list_by_mount/${locale}` },
+  ];
+  return [
+    ...buildListEndpoints(locale).map((e) => ({ id: e.key, part: e.part, url: e.url })),
+    ...grouped,
+    ...buildExtraEndpoints(locale).map((e) => ({ id: e.key, part: e.part, url: e.url })),
+  ];
+}
+
+// Is the phone's offline guidebook up to date?
+// → { state, lastDownload, changed: [part…], locale }
+//   'none'           nothing downloaded on this phone
+//   'new_kinds'      downloaded by an older app version: newer blocks missing
+//   'other_language' downloaded in another language (`locale`)
+//   'incomplete'     some lists failed last time
+//   'updates'        something changed on the site since (`changed` parts)
+//   'up_to_date'     everything matches
+//   'unknown'        couldn't reach the server to compare
+export async function checkOfflineUpdates(locale) {
+  const lastDownload = await getLastDownloadTime();
+  if (!lastDownload) return { state: 'none', lastDownload: null, changed: [] };
+  const manifest = await loadOfflineData(OFFLINE_KEYS.manifest);
+  if (!manifest || !(manifest.version >= OFFLINE_DATA_VERSION)) {
+    return { state: 'new_kinds', lastDownload, changed: [] };
+  }
+  if (manifest.locale && manifest.locale !== locale) {
+    return { state: 'other_language', lastDownload, changed: [], locale: manifest.locale };
+  }
+  const eps = buildWatchEndpoints(locale);
+  const now = await Promise.all(eps.map((ep) => withTimeout(
+    (signal) => api.get(corsUrl(ep.url), { signal }), 20000, ep.id,
+  ).then(({ data }) => (typeof data === 'string' ? null : fingerprint(data))).catch(() => null)));
+  if (now.every((h) => h === null)) return { state: 'unknown', lastDownload, changed: [] };
+  const changed = [];
+  eps.forEach((ep, i) => {
+    const was = manifest.hashes?.[ep.id];
+    // An endpoint that failed during the download (no fingerprint) counts
+    // as changed once it answers.
+    if (now[i] !== null && now[i] !== was && !changed.includes(ep.part)) changed.push(ep.part);
+  });
+  if (changed.length) return { state: 'updates', lastDownload, changed };
+  if (manifest.partial) return { state: 'incomplete', lastDownload, changed: [] };
+  return { state: 'up_to_date', lastDownload, changed: [] };
 }
