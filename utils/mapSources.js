@@ -12,6 +12,8 @@
 // view still has its pins offline; the offline download fills that cache
 // for every map field (prefetchMapFeatures).
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { imgUri, IMG_BASES } from './api';
+import { articleImageBase } from './articleRoutes';
 
 function decodeEntities(s) {
   return String(s ?? '')
@@ -220,6 +222,95 @@ export async function mapFieldFeatures(html) {
   return p ? [{ kind: 'point', coords: [[p.lat, p.lng]], title: pbName(src), note: '', color: null, link: null }] : [];
 }
 
+// ---- Map data from our own API ---------------------------------------------
+// The backend now stores the map geometry (docs/BACKEND_PROMPT_MAPS.md):
+// records carry `latitude` / `longitude` and `map_features`. Those win over
+// everything derived from the Google link above; the KML / pb= derivation
+// stays as the fallback for records without them.
+
+// API `map_features` → our features. The card photo is built here with
+// imgUri(category base, link.image, link.updated_at) rather than taken from
+// `link.image_url`: that URL currently points at test-guide.climbing.ge
+// (302 → HTML), and our own URL is the one the offline image cache knows.
+export function apiFeatures(list) {
+  if (!Array.isArray(list)) return [];
+  return list
+    .filter((f) => f && ['point', 'line', 'area'].includes(f.kind) && Array.isArray(f.coords) && f.coords.length)
+    .map((f) => {
+      const coords = f.coords
+        .map((c) => [Number(c?.[0]), Number(c?.[1])])
+        .filter(([lat, lng]) => Number.isFinite(lat) && Number.isFinite(lng));
+      const link = f.link?.url_title ? { category: f.link.category, urlTitle: f.link.url_title } : null;
+      return {
+        kind: f.kind,
+        coords,
+        title: f.title || '',
+        note: f.note || '',
+        color: f.color || null,
+        type: f.type || null,
+        sign: f.sign || null,
+        link,
+        image: f.link?.image ? imgUri(articleImageBase(f.link.category), f.link.image, f.link.updated_at) : null,
+        cardTitle: f.link?.title || '',
+        photo: /^https?:\/\//i.test(f.photo_url || '') && !/test-guide\./i.test(f.photo_url) ? f.photo_url : null,
+        fromApi: true,
+      };
+    })
+    .filter((f) => f.coords.length);
+}
+
+// ---- Home / region maps: the website's ClimbingMapComponent -----------------
+// GET map/site/{lang} → { map, map_features, articles, summits } (home) and
+// GET map/regions/{lang} → { regions: [{ id, map, map_features… }], articles }.
+// The map's own features + one pin per article (an article already linked by
+// a pin isn't added twice; an unlinked climbing pin within 300 m of an
+// article becomes that article's pin), on the home map summits come from
+// the summits table instead of the map's own summit pins.
+
+// metres between two [lat, lng] (equirectangular — fine for "same spot" checks)
+export function distanceM(a, b) {
+  const rad = Math.PI / 180;
+  const x = (b[1] - a[1]) * rad * Math.cos(((a[0] + b[0]) / 2) * rad);
+  const y = (b[0] - a[0]) * rad;
+  return Math.sqrt(x * x + y * y) * 6371000;
+}
+
+const SAME_SPOT_M = 300;
+const SAME_SPOT_TYPES = ['crag', 'sector', 'other', null];
+
+// API features + articles → API features (raw shape, for apiFeatures()).
+export function mergeArticlePins(features, articles) {
+  const out = (features || []).map((f) => ({ ...f }));
+  const key = (a) => `${a.category}/${a.url_title}`;
+  const linked = new Set(out.filter((f) => f.link).map((f) => key(f.link)));
+  (articles || []).forEach((a) => {
+    if (!a?.url_title || a.latitude == null || a.longitude == null || linked.has(key(a))) return;
+    const here = [Number(a.latitude), Number(a.longitude)];
+    const card = { category: a.category, url_title: a.url_title, title: a.title, image: a.image, updated_at: a.updated_at };
+    const near = out.find((f) => f.kind === 'point' && !f.link && SAME_SPOT_TYPES.includes(f.type || null)
+      && Array.isArray(f.coords?.[0]) && distanceM(f.coords[0], here) <= SAME_SPOT_M);
+    if (near) near.link = card;
+    else out.push({ id: `a${a.id}`, kind: 'point', type: 'crag', title: a.title, note: '', coords: [here], color: null, link: card });
+    linked.add(key(a));
+  });
+  return out;
+}
+
+// Home map: the summit pins come from the summits table (summitFeatures), so
+// the map's own summit / mountaineering pins are left out.
+export function withoutSummitPins(features) {
+  return (features || []).filter((f) => f.type !== 'summit' && !(f.link && f.link.category === 'mount_route'));
+}
+
+// A record's main pin (`latitude` / `longitude`) as a feature, for records
+// with coordinates but no features.
+export function centerFeature(lat, lng, title = '') {
+  const a = Number(lat);
+  const b = Number(lng);
+  if (lat == null || lng == null || !Number.isFinite(a) || !Number.isFinite(b) || (a === 0 && b === 0)) return null;
+  return { kind: 'point', coords: [[a, b]], title, note: '', color: null, link: null, fromApi: true };
+}
+
 // Summits ({ title, height, latitude, longitude, url_title }) → point features.
 export function summitFeatures(summits) {
   return (summits || [])
@@ -232,8 +323,10 @@ export function summitFeatures(summits) {
       kind: 'point',
       coords: [[Number(s.latitude), Number(s.longitude)]],
       title: s.title,
-      note: s.height ? `${s.height} m` : '',
+      note: '',
       color: null,
       summit: s,
+      // summit photo (summit_img/, once the backend sends it — section 3d)
+      image: s.image ? imgUri(IMG_BASES.summit, s.image, s.updated_at) : null,
     }));
 }

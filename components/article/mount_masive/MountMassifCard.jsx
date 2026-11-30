@@ -59,15 +59,16 @@ export default function MountMassifCard({ articleId }) {
   const summits = content?.summits || [];
   const pins = summitFeatures(summits);
   const hasGoogleMap = /<(iframe|img)/i.test(gd.map || '');
+  const serverFeatures = Array.isArray(gd.map_features) ? gd.map_features : null;
 
   const tabs = useMemo(() => [
     filled(ld.text) || filled(ld.short_description) ? { key: 'about', label: t('site.guide.massif.tab_about') } : null,
     filled(ld.best_time) ? { key: 'season', label: t('site.guide.massif.tab_season') } : null,
     filled(ld.how_get) ? { key: 'getting', label: t('site.guide.massif.tab_getting') } : null,
-    hasGoogleMap || pins.length ? { key: 'map', label: t('site.guide.massif.tab_map') } : null,
+    hasGoogleMap || pins.length || serverFeatures?.length ? { key: 'map', label: t('site.guide.massif.tab_map') } : null,
     filled(ld.what_need) ? { key: 'gear', label: t('site.guide.massif.tab_gear') } : null,
     gd.weather ? { key: 'weather', label: t('site.guide.massif.tab_weather') } : null,
-  ].filter(Boolean), [ld, gd, pins.length, hasGoogleMap, t]);
+  ].filter(Boolean), [ld, gd, pins.length, hasGoogleMap, serverFeatures, t]);
 
   // Every load starts open on the first tab, like the website.
   useEffect(() => { setTab(tabs[0]?.key ?? null); setOpen(true); }, [content]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -89,7 +90,7 @@ export default function MountMassifCard({ articleId }) {
       case 'gear': return html(ld.what_need);
       case 'weather': return <WeatherWidget html={gd.weather} padding={64} />;
       case 'map':
-        return <View style={styles.mapWrap}><MapPanel html={hasGoogleMap ? gd.map : null} summits={content?.summits} title={ld.title} /></View>;
+        return <View style={styles.mapWrap}><MapPanel html={hasGoogleMap ? gd.map : null} summits={content?.summits} serverFeatures={serverFeatures} center={gd.latitude != null ? [gd.latitude, gd.longitude] : null} title={ld.title} /></View>;
       default: return null;
     }
   }

@@ -22,6 +22,8 @@ const USER_KEYS = [
 const EXTRA_PATHS = [
   'global.age_restriction', 'global.email_verify', 'global.follow',
   'shop.product.feedback.reasons', 'user.nav.account_alert', 'user.nav.account_alerts',
+  // OpenStreetMap: sign names, category / type badges, search, summit card (components/map/)
+  'global.map',
 ];
 
 const src = process.argv[2];

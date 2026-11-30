@@ -111,7 +111,14 @@ export default function App({ route }) {
       const gd = group.mount?.global_data;
       if (gd?.id == null) continue;
       const ld = group.mount.locale_data || {};
-      info[gd.id] = { text: ld.short_description, fullText: ld.text || ld.short_description, map: gd.map, mountId: gd.id };
+      info[gd.id] = {
+        text: ld.short_description,
+        fullText: ld.text || ld.short_description,
+        map: gd.map,
+        mountId: gd.id,
+        features: Array.isArray(gd.map_features) ? gd.map_features : null,
+        center: gd.latitude != null ? [gd.latitude, gd.longitude] : null,
+      };
     }
     return info;
   }, [byMassif]);

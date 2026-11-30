@@ -17,11 +17,12 @@ import { COLORS, FONTS, RADII, SHADOWS } from '../../assets/styles/styles';
 // Google Maps". `html` = the API's map field; `summits` (massif) add pins
 // to the OpenStreetMap view; `self` = { title, image, urlTitle } puts the
 // page's own card on its pin.
-export default function MapPanel({ html, summits, self, title, height, style }) {
+// `serverFeatures` / `center`: the record's API map_features / [lat, lng] (preferred, see useMapData).
+export default function MapPanel({ html, summits, self, serverFeatures, center, title, height, style }) {
   const { t } = useTranslation();
   const { isOffline } = useNetwork();
   const { width, height: screenH } = useWindowDimensions();
-  const data = useMapData({ html, summits, self });
+  const data = useMapData({ html, summits, self, serverFeatures, center });
   const openFeature = useOpenFeature();
   const [kind, setKind] = useState(null);
   const [full, setFull] = useState(false);
@@ -104,6 +105,8 @@ export default function MapPanel({ html, summits, self, title, height, style }) 
         html={html}
         summits={summits}
         self={self}
+        serverFeatures={serverFeatures}
+        center={center}
         initialKind={locateOnOpen ? 'osm' : shown}
         autoLocate={locateOnOpen}
       />

@@ -23,12 +23,12 @@ import { COLORS, FONTS, RADII } from '../../assets/styles/styles';
 // with chips to switch. `matchTitles` also matches unlinked pins to
 // articles by name (see useMapData).
 // `autoLocate` starts "My location" as soon as the OpenStreetMap has loaded.
-export default function MapModal({ visible, onClose, title, html, sources, summits, mountId, self, matchTitles, initialKind, autoLocate }) {
+export default function MapModal({ visible, onClose, title, html, sources, summits, mountId, self, matchTitles, serverFeatures, center, dataSource, initialKind, autoLocate }) {
   const { t } = useTranslation();
   const { isOffline } = useNetwork();
   const insets = useSafeAreaInsets();
   const allHtml = sources ? sources.map((x) => x.html) : html;
-  const data = useMapData({ html: allHtml, summits, mountId, self, matchTitles, enabled: !!visible });
+  const data = useMapData({ html: allHtml, summits, mountId, self, matchTitles, serverFeatures, center, source: dataSource, enabled: !!visible });
   const [sourceKey, setSourceKey] = useState(sources?.[0]?.key ?? null);
   const source = sources?.find((x) => x.key === sourceKey) || sources?.[0];
   const googleSrc = source ? mapSrc(source.html) : data.google;
@@ -39,7 +39,8 @@ export default function MapModal({ visible, onClose, title, html, sources, summi
   // Offline the Google tab can't load: open on OpenStreetMap (pins are cached).
   useEffect(() => { if (visible) setKind(isOffline ? 'osm' : (initialKind || (data.google ? 'google' : 'osm'))); }, [visible]); // eslint-disable-line react-hooks/exhaustive-deps
   const shown = !data.google ? 'osm' : (!data.mayHaveOsm ? 'google' : kind);
-  const pinnedSummits = data.summits;
+  // Summit chips under the map only on massif maps (not the home map's summits).
+  const pinnedSummits = (mountId != null || summits) ? data.summits : [];
 
   return (
     <Modal visible={!!visible} animationType="slide" onRequestClose={onClose} statusBarTranslucent>
@@ -81,7 +82,7 @@ export default function MapModal({ visible, onClose, title, html, sources, summi
         <View style={styles.mapBox}>
           {visible && shown === 'google' && <GoogleMapEmbed key={googleSrc} src={googleSrc} html={source ? source.html : html} style={styles.fill} onUseOsm={data.mayHaveOsm ? () => setKind('osm') : undefined} />}
           {visible && shown === 'osm' && (data.features.length
-            ? <OsmMap features={data.features} onOpen={openFeature} style={styles.fill} autoLocate={!!autoLocate} />
+            ? <OsmMap features={data.features} onOpen={openFeature} style={styles.fill} autoLocate={!!autoLocate} fitMaxZoom={dataSource === 'site' ? 13 : 15} />
             : <View style={[styles.fill, styles.center]}><ActivityIndicator color={COLORS.primary} /></View>)}
         </View>
 

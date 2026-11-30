@@ -28,6 +28,7 @@ export const IMG_BASES = {
   routeAscent: PUBLIC_IMAGES_BASE + 'route_ascents_img/',
   mtpAscent: PUBLIC_IMAGES_BASE + 'mtp_ascents_img/',
   userProfile: PUBLIC_IMAGES_BASE + 'user_profil_img/',
+  summit: PUBLIC_IMAGES_BASE + 'summit_img/',
 };
 
 export function corsUrl(url) {

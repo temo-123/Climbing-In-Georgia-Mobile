@@ -108,7 +108,15 @@ export default function App() {
     const info = { ...siteRegionInfo };
     for (const group of byRegion) {
       const r = group.region;
-      if (r && r.name !== 'other' && (r.text || r.map)) info[r.id] = { text: r.text, map: r.map };
+      if (r && r.name !== 'other' && (r.text || r.map || r.map_features?.length)) {
+        info[r.id] = {
+          regionId: Number(r.id),
+          text: r.text,
+          map: r.map,
+          features: Array.isArray(r.map_features) ? r.map_features : null,
+          center: r.latitude != null ? [r.latitude, r.longitude] : null,
+        };
+      }
     }
     return info;
   }, [byRegion, siteRegionInfo]);

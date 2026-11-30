@@ -55,7 +55,7 @@ export function useSiteDescription(pageType) {
 // the region maps) + `locale_data.topo_description`.
 export function useSiteMap() {
   const { locale } = useLocale();
-  const [value, setValue] = useState({ map: '', description: '' });
+  const [value, setValue] = useState({ map: '', description: '', features: null, center: null });
 
   useEffect(() => {
     let alive = true;
@@ -66,6 +66,9 @@ export function useSiteMap() {
         // The website guards against a stringified function in this field.
         map: typeof map === 'string' && !/^function /.test(map) ? map : '',
         description: data.locale_data?.topo_description || '',
+        // The backend's stored pins + centre of the same map (preferred by useMapData).
+        features: Array.isArray(data.global_data?.map_features) ? data.global_data.map_features : null,
+        center: data.global_data?.latitude != null ? [data.global_data.latitude, data.global_data.longitude] : null,
       });
     });
     return () => { alive = false; };

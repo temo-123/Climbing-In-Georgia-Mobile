@@ -1,9 +1,8 @@
 # iOS App Store submission
 
 Status of the iOS developer's checklist (2026-11-24), plus the listing text
-and reviewer notes. Backend changes: round 1
-[`BACKEND_PROMPT_APP_STORE.md`](BACKEND_PROMPT_APP_STORE.md) (done, live),
-round 2 [`BACKEND_PROMPT_APP_STORE_2.md`](BACKEND_PROMPT_APP_STORE_2.md) (required items done; optional 3–5 open).
+and reviewer notes. Backend changes: round 1 done and live; round 2
+required items done (optional 3–5 open).
 
 ## Checklist at a glance
 
@@ -174,8 +173,8 @@ For additional information, feel free to contact us: info@climbing.ge
 დამატებითი ინფორმაციისთვის დაგვიკავშირდით: info@climbing.ge
 ```
 
-**Privacy policy must mention** (check climbing.ge/privacy_policy — the
-backend prompt asks for this too): e-mail, name / surname, phone, date of
+**Privacy policy must mention** (check climbing.ge/privacy_policy —
+the backend was asked for this too): e-mail, name / surname, phone, date of
 birth, country / city, profile photo and ascent photos, location (sent only
 while recording a summit ascent, for GPS verification; the map's "My location"
 button uses it on the phone only and never sends it), Firebase Analytics usage

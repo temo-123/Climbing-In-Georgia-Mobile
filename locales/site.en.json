@@ -1,5 +1,35 @@
 {
  "guide": {
+  "comments": {
+   "commenting_as": "Commenting as",
+   "guest_hint": "Log in to comment with your profile — or just fill in your details.",
+   "email_hint": "Not shown publicly. We send a link to confirm your first comment.",
+   "profile_incomplete": "Your profile is missing your name or surname.",
+   "open_profile": "Complete profile",
+   "replying_to": "Replying to {{name}}",
+   "cancel_reply": "Cancel reply",
+   "text_label": "Your comment",
+   "text_placeholder": "Share beta, conditions or a question…",
+   "reply_placeholder": "Write your reply…",
+   "rules": "Be kind and stay on topic.",
+   "send": "Post comment",
+   "send_reply": "Post reply",
+   "empty": "No comments yet — be the first to share beta.",
+   "guest_badge": "Guest",
+   "reply": "Reply",
+   "report": "Report",
+   "report_title": "Report this comment",
+   "report_send": "Send report",
+   "report_text": "Tell us what is wrong with this comment. A moderator will check it.",
+   "report_pick": "Please pick a reason.",
+   "report_done": "Thanks — we will review it.",
+   "required": "Required",
+   "email_invalid": "Enter a valid email address",
+   "sent": "Thanks! Your comment is posted.",
+   "sent_guest": "Thanks! Check your email to confirm the comment.",
+   "send_error": "Could not send. Please try again.",
+   "confirm_delete": "Delete this comment?"
+  },
   "name": "Climbing Guidebook",
   "live_camera": {
    "title": "Live camera",
@@ -120,6 +150,24 @@
    "spots projects": "Spots Project",
    "shop": "Shop",
    "partners": "Find a partner"
+  },
+  "sector_view": {
+   "label": "Sectors",
+   "full": "Full",
+   "routes": "routes",
+   "mtps": "multi-pitch",
+   "tiles": "Tiles",
+   "table": "Table",
+   "tabs": "Tabs",
+   "sector": "Sector",
+   "grade": "Grade",
+   "all_sectors": "All sectors",
+   "shown": "{{n}} of {{total}} routes"
+  },
+  "article_view": {
+   "label": "View",
+   "plain": "Text",
+   "cards": "Cards"
   },
   "article_right_nabar": {
    "menu_title": "Navigation Menu",
@@ -311,6 +359,23 @@
   },
   "region": {
    "show_map": "Show Map"
+  },
+  "massif": {
+   "eyebrow": "Mountain massif",
+   "all_routes": "All {{count}} routes in this massif",
+   "open_summit": "Open summit page",
+   "tab_about": "About",
+   "tab_season": "Best season",
+   "tab_getting": "Getting there",
+   "tab_gear": "What to bring",
+   "tab_weather": "Weather",
+   "tab_map": "Map",
+   "map_google": "Google Map",
+   "map_osm": "OpenStreetMap",
+   "read_about": "Read about {{name}}",
+   "hide": "Hide details",
+   "show_more": "Show more",
+   "show_less": "Show less"
   },
   "article": {
    "title": {
@@ -841,71 +906,6 @@
    "view": "View tour",
    "all": "See all tours"
   },
-  "comments": {
-   "commenting_as": "Commenting as",
-   "guest_hint": "Log in to comment with your profile — or just fill in your details.",
-   "email_hint": "Not shown publicly. We send a link to confirm your first comment.",
-   "profile_incomplete": "Your profile is missing your name or surname.",
-   "open_profile": "Complete profile",
-   "replying_to": "Replying to {{name}}",
-   "cancel_reply": "Cancel reply",
-   "text_label": "Your comment",
-   "text_placeholder": "Share beta, conditions or a question…",
-   "reply_placeholder": "Write your reply…",
-   "rules": "Be kind and stay on topic.",
-   "send": "Post comment",
-   "send_reply": "Post reply",
-   "empty": "No comments yet — be the first to share beta.",
-   "guest_badge": "Guest",
-   "reply": "Reply",
-   "report": "Report",
-   "report_title": "Report this comment",
-   "report_send": "Send report",
-   "report_text": "Tell us what is wrong with this comment. A moderator will check it.",
-   "report_pick": "Please pick a reason.",
-   "report_done": "Thanks — we will review it.",
-   "required": "Required",
-   "email_invalid": "Enter a valid email address",
-   "sent": "Thanks! Your comment is posted.",
-   "sent_guest": "Thanks! Check your email to confirm the comment.",
-   "send_error": "Could not send. Please try again.",
-   "confirm_delete": "Delete this comment?"
-  },
-  "sector_view": {
-   "label": "Sectors",
-   "full": "Full",
-   "routes": "routes",
-   "mtps": "multi-pitch",
-   "tiles": "Tiles",
-   "table": "Table",
-   "tabs": "Tabs",
-   "sector": "Sector",
-   "grade": "Grade",
-   "all_sectors": "All sectors",
-   "shown": "{{n}} of {{total}} routes"
-  },
-  "article_view": {
-   "label": "View",
-   "plain": "Text",
-   "cards": "Cards"
-  },
-  "massif": {
-   "eyebrow": "Mountain massif",
-   "all_routes": "All {{count}} routes in this massif",
-   "open_summit": "Open summit page",
-   "tab_about": "About",
-   "tab_season": "Best season",
-   "tab_getting": "Getting there",
-   "tab_gear": "What to bring",
-   "tab_weather": "Weather",
-   "tab_map": "Map",
-   "map_google": "Google Map",
-   "map_osm": "OpenStreetMap",
-   "read_about": "Read about {{name}}",
-   "hide": "Hide details",
-   "show_more": "Show more",
-   "show_less": "Show less"
-  },
   "serch": "Search"
  },
  "common": {
@@ -965,7 +965,10 @@
   "processing_image": "Processing image...",
   "share": "Share",
   "link_copied": "Link copied to clipboard!",
-  "link_copy_failed": "Could not copy link."
+  "link_copy_failed": "Could not copy link.",
+  "yes": "Yes",
+  "no": "No",
+  "service_map_title": "Find us on the map"
  },
  "user": {
   "route_ascents": {
@@ -1043,6 +1046,12 @@
    "col_notification_type": "Notification Type",
    "col_enable": "Enable",
    "favorites_section_label": "Favorites & Events",
+   "all_off_label": "Turn off all notification emails",
+   "all_off_desc": "One switch to stop every alert email: new content, favourites, events, followers, comment replies and seasonal picks. Account emails (password, orders, bookings) still come.",
+   "all_off_on_desc": "All notification emails are off. Your choices below are kept for when you switch this back.",
+   "picks_section_label": "Tips & picks",
+   "picks_section_desc": "Occasional hand-picked content that fits the season: ice in winter, shady crags in summer.",
+   "seasonal_picks": "Seasonal picks (at most every few weeks)",
    "favorites_section_desc": "Alerts about the events, outdoor areas, products and films you've marked as favorites.",
    "new_content_section_label": "New Content",
    "new_content_section_desc": "Get notified when new content is published on climbing.ge.",
@@ -1256,7 +1265,10 @@
    "confirm_hide_review": "Hide this review?",
    "review_hidden_by_admin": "This review was hidden by an admin.",
    "confirm_show_review": "Make this review visible again?",
-   "confirm_delete_review": "Are you sure you want to delete this review?"
+   "confirm_delete_review": "Are you sure you want to delete this review?",
+   "col_text": "Comment",
+   "col_date": "Date",
+   "col_reply_to": "Reply to"
   },
   "nav": {
    "account_alert": {
@@ -1312,6 +1324,7 @@
    "no_following": "Not following anyone yet.",
    "all_climbers_title": "All Climbers",
    "search_climbers_placeholder": "Search climbers by name...",
+   "share_text": "{{name}} on climbing.ge — {{points}} points so far 🧗",
    "points_label": "Points",
    "sort_flat_list_btn": "All (A-Z)",
    "sort_top_active_btn": "Top Active Users",
@@ -1331,6 +1344,72 @@
    "comments_label": "Comments",
    "climbers_meta_description": "Browse active climbers on climbing.ge — follow them and see their ascents, comments, and route/MTP reviews.",
    "climber_meta_description": "See {{name}}'s comments, ascents, and route/MTP reviews on climbing.ge — follow them to get notified about their activity."
+  },
+  "map": {
+   "locate_denied": "Location is blocked: allow it for this site in the browser (it only works over https)",
+   "locate_unavailable": "Your location isn't available right now",
+   "locate_timeout": "Finding your location took too long, try again",
+   "fullscreen": "Full screen",
+   "exit_fullscreen": "Exit full screen",
+   "locate": "My location",
+   "locate_error": "Couldn't get your location",
+   "you_are_here": "You are here",
+   "hint_wheel": "Click the map or hold {{key}} + scroll to zoom",
+   "hint_touch": "Use two fingers to move the map, or open it full screen",
+   "search_placeholder": "Find a spot…",
+   "no_results": "Nothing found",
+   "categories": {
+    "outdoor": "Outdoor climbing",
+    "ice": "Ice & Mix",
+    "indoor": "Indoor gym",
+    "mount_route": "Mountaineering",
+    "other": "Other",
+    "spot_projects": "Spot project",
+    "place": "Place"
+   },
+   "summit_open": "Summit page",
+   "summit_ascent": "Log ascent",
+   "height": "{{h}} m",
+   "google": "Google Map",
+   "osm": "OpenStreetMap",
+   "directions": "Directions",
+   "open": "Open",
+   "show_all": "Show all",
+   "main_pin": "Here",
+   "layers": {
+    "osm": "Map",
+    "topo": "Topo",
+    "satellite": "Satellite"
+   },
+   "types": {
+    "crag": "Crag",
+    "sector": "Sector",
+    "parking": "Parking",
+    "bus_stop": "Bus stop",
+    "approach": "Approach",
+    "camp": "Camp",
+    "water": "Water",
+    "hut": "Hut",
+    "viewpoint": "Viewpoint",
+    "danger": "Danger",
+    "other": "Place",
+    "summit": "Summit",
+    "shop": "Shop",
+    "food": "Food"
+   },
+   "signs": {
+    "crag": "Crags",
+    "ice": "Ice climbing",
+    "gym": "Climbing gyms",
+    "summit": "Mountain routes / Summits",
+    "parking": "Parking",
+    "transport": "Bus & transport",
+    "camp": "Camps & huts",
+    "food": "Food & drinks",
+    "shop": "Shops",
+    "water": "Water",
+    "other": "Other places"
+   }
   }
  },
  "shop": {

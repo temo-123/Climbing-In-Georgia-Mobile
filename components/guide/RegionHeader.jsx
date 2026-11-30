@@ -11,13 +11,14 @@ import { COLORS, FONTS, RADII } from '../../assets/styles/styles';
 // left, "Show Map" on the right (full-screen Google + OpenStreetMap), and
 // the short description underneath — here as a note card with a big hold-
 // yellow quote mark, clamped to 3 lines with Read more / Show less.
-// `info` = { text, map, mountId }; `count` = cards in the group.
+// `info` = { text, map, mountId, features, center }; `count` = cards in the group
+// (`features` / `center` = the region's / massif's API map data).
 export default function RegionHeader({ title, count, info }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [long, setLong] = useState(false);
   const text = stripHtml(info?.text);
-  const hasMap = !!info?.map;
+  const hasMap = !!info?.map || !!info?.features?.length;
 
   if (!title) return null;
   if (!text && !hasMap) {
@@ -36,7 +37,7 @@ export default function RegionHeader({ title, count, info }) {
           <Text style={styles.title} numberOfLines={2}>{title}</Text>
           {count != null && <Text style={styles.count}>{count}</Text>}
         </View>
-        {hasMap && <MapButton html={info.map} title={title} mountId={info.mountId} />}
+        {hasMap && <MapButton html={info.map} title={title} mountId={info.mountId} serverFeatures={info.features} center={info.center} regionId={info.regionId} />}
       </View>
       {!!text && (
         <View style={styles.note}>

@@ -25,13 +25,18 @@ export const OFFLINE_KEYS = {
 export const commentsKey = (articleId) => `@offline_comments_${articleId}`;
 export const areaReportsKey = (articleId) => `@offline_area_reports_${articleId}`;
 export const regionsKey = (locale) => `@regions_${locale}`; // utils/useRegions.js
+// Home / region OpenStreetMap data (map/site, map/regions — components/map/useMapData.js).
+export const mapSiteKey = (locale) => `@offline_map_site_${locale}`;
+export const mapRegionsKey = (locale) => `@offline_map_regions_${locale}`;
 
 // Bump when the download gains new kinds of data: phones whose download is
 // older are told new data is available (checkOfflineUpdates → 'new_kinds').
 //   1 — lists, articles, sectors, summits, images (before versioning)
 //   2 — + regions, gym hours, crag-picker profiles, social links, comments,
 //         area conditions, summits by massif, map pins
-export const OFFLINE_DATA_VERSION = 2;
+//   3 — + home / region map data (map/site, map/regions: pins of every
+//         article + summits, as on the website)
+export const OFFLINE_DATA_VERSION = 3;
 
 const GALLERY_BASE    = IMG_BASES.gallery;
 const SECTOR_IMG_BASE = IMG_BASES.sector;
@@ -102,6 +107,8 @@ function buildExtraEndpoints(locale) {
     { key: OFFLINE_KEYS.gym_hours,     part: 'indoor',  url: `${API_BASE_URL}/get_gym_hours/all`,                            label: 'Gym hours' },
     { key: OFFLINE_KEYS.area_profiles, part: 'outdoor', url: `${API_BASE_URL}/get_outdoor/get_area_profiles`,                label: 'Crag picker' },
     { key: OFFLINE_KEYS.social_links,  part: 'site',    url: `${API_BASE_URL}/get_site_social_links/get_site_social_links`, label: 'Social links' },
+    { key: mapSiteKey(locale),         part: 'site',    url: `${API_BASE_URL}/map/site/${locale}`,                         label: 'Home map' },
+    { key: mapRegionsKey(locale),      part: 'regions', url: `${API_BASE_URL}/map/regions/${locale}`,                      label: 'Region maps' },
   ];
 }
 

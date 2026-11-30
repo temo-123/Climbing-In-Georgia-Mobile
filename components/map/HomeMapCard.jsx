@@ -18,10 +18,10 @@ import { COLORS, FONTS, RADII, SHADOWS } from '../../assets/styles/styles';
 // Hidden while the site has no map.
 export default function HomeMapCard({ style }) {
   const { t } = useTranslation();
-  const { map, description } = useSiteMap();
+  const { map, description, features, center } = useSiteMap();
   const [open, setOpen] = useState(false);
 
-  if (!mapSrc(map)) return null;
+  if (!mapSrc(map) && !features?.length) return null;
 
   return (
     <>
@@ -56,6 +56,9 @@ export default function HomeMapCard({ style }) {
         onClose={() => setOpen(false)}
         title={t('map.home_title')}
         html={map}
+        serverFeatures={features}
+        center={center}
+        dataSource="site"
         matchTitles
         initialKind="osm"
       />

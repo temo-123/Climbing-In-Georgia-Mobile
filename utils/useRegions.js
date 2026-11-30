@@ -39,7 +39,14 @@ export function useRegionsWithInfo() {
   const list = useRegionList();
   return useMemo(() => [
     Object.fromEntries(list.map((r) => [r.id, r.name])),
-    Object.fromEntries(list.map((r) => [r.id, { text: r.text, map: r.map }])),
+    Object.fromEntries(list.map((r) => [r.id, {
+      regionId: r.id,
+      text: r.text,
+      map: r.map,
+      // the backend's stored pins / centre for the region map
+      features: Array.isArray(r.map_features) ? r.map_features : null,
+      center: r.latitude != null ? [r.latitude, r.longitude] : null,
+    }])),
   ], [list]);
 }
 

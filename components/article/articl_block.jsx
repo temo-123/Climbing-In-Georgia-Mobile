@@ -59,6 +59,9 @@ export default function ArticleBlock({
   const { t } = useTranslation();
   // Google Analytics screen_name = the article title (not "outdoor_page").
   useScreenTitle(local_data?.title);
+  // A map when there's a Google embed, stored pins, or at least coordinates.
+  const hasCoords = global_data?.latitude != null && global_data?.longitude != null;
+  const hasMap = !!global_data?.map || !!global_data?.map_features?.length || hasCoords;
   const textWidth = width - PAGE_PADDING * 2 - SECTION_PADDING * 2;
   const heroUri = headerUri || (imgBase != null && global_data.image ? imgUri(imgBase, global_data.image, global_data.updated_at) : null);
   const routeText = local_data.route || local_data.routes;
@@ -98,12 +101,14 @@ export default function ArticleBlock({
         </ArticleSection>
       )}
 
-      {(!!local_data.how_get || !!global_data.map) && (
+      {(!!local_data.how_get || hasMap) && (
         <ArticleSection title={t('article.how_to_get')} icon={faLocationDot}>
           {!!local_data.how_get && <HtmlContent html={local_data.how_get} contentWidth={textWidth} />}
-          {!!global_data.map && (
+          {hasMap && (
             <MapPanel
               html={global_data.map}
+              serverFeatures={global_data.map_features}
+              center={hasCoords ? [global_data.latitude, global_data.longitude] : null}
               title={local_data.title}
               self={{ title: local_data.title, image: heroUri, urlTitle: global_data.url_title, category: global_data.category }}
               style={styles.map}

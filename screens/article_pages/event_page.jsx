@@ -111,17 +111,20 @@ export default function EventPage({ route }) {
 
       <EventDates ev={ev} title={le.title} details={le.short_description} link={link} />
 
-      {!!ev.map && (/<iframe/i.test(ev.map) ? (
+      {/* A map for a Google embed, stored pins or coordinates; a plain-text
+          place (no map) stays a chip. */}
+      {(/<iframe/i.test(ev.map || '') || ev.map_features?.length > 0 || ev.latitude != null) ? (
         <ArticleSection title={t('site.guide.events.see_map')} icon={faLocationDot}>
+          {!!ev.map && !/<iframe/i.test(ev.map) && <Chip icon={faLocationDot} label={ev.map} style={styles.place} />}
           <MapPanel
-            html={ev.map}
+            html={/<iframe/i.test(ev.map || '') ? ev.map : null}
+            serverFeatures={ev.map_features}
+            center={ev.latitude != null ? [ev.latitude, ev.longitude] : null}
             title={le.title}
             self={{ title: le.title, image: imgUri(IMG_BASE, ev.image, ev.updated_at), urlTitle: ev.url_title, category: 'event' }}
           />
         </ArticleSection>
-      ) : (
-        <Chip icon={faLocationDot} label={ev.map} style={styles.place} />
-      ))}
+      ) : (!!ev.map && <Chip icon={faLocationDot} label={ev.map} style={styles.place} />)}
 
       {!!le.text && (
         <ArticleSection>
