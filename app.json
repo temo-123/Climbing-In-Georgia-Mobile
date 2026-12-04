@@ -89,7 +89,10 @@
         {
           "locationWhenInUsePermission": "Used to show where you are on the map, and while recording a summit ascent to verify you reached the summit.",
           "isAndroidBackgroundLocationEnabled": false,
-          "isIosBackgroundLocationEnabled": false
+          "isIosBackgroundLocationEnabled": false,
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "motionUsagePermission": false
         }
       ],
       [

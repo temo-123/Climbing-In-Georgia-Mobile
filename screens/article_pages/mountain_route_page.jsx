@@ -162,7 +162,7 @@ export default function MountainRoutePage({ route }) {
       <ArticleComments articleId={globalData.global_data?.id} />
 
       <PageFooter />
-      <StatusBar style="auto" />
+      <StatusBar style="light" />
     </ScrollView>
   );
 }

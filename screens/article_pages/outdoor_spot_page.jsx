@@ -121,7 +121,7 @@ export default function App({ route }) {
       <ArticleComments articleId={globalOutdoorData.global_data?.id} />
 
       <PageFooter />
-      <StatusBar style="auto" />
+      <StatusBar style="light" />
     </ScrollView>
   );
 }

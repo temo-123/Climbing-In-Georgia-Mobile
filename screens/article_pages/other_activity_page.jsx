@@ -65,7 +65,7 @@ export default function App({ route }) {
       <ArticleComments articleId={globalOtherData.global_data?.id} />
 
       <PageFooter />
-      <StatusBar style="auto" />
+      <StatusBar style="light" />
     </ScrollView>
   );
 }

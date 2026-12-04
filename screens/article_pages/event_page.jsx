@@ -146,7 +146,7 @@ export default function EventPage({ route }) {
       )}
 
       <PageFooter />
-      <StatusBar style="auto" />
+      <StatusBar style="light" />
     </ScrollView>
   );
 }

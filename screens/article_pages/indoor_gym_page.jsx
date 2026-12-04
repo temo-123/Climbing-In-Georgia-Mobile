@@ -143,7 +143,7 @@ export default function IndoorGymPage({ route }) {
       <ArticleComments articleId={gd.id} />
 
       <PageFooter />
-      <StatusBar style="auto" />
+      <StatusBar style="light" />
     </ScrollView>
   );
 }

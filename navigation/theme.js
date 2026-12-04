@@ -9,6 +9,8 @@ export const headerOptions = {
   headerTintColor: '#fff',
   headerTitleStyle: { fontFamily: FONTS.displayBold, fontSize: 22 },
   headerShadowVisible: false,
+  // iOS: show only the back arrow, not the previous route's name ("HomeDrawer").
+  headerBackButtonDisplayMode: 'minimal',
 };
 
 // Drawer-only extras: the ridge line is drawn as the header's bottom border

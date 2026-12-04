@@ -253,7 +253,7 @@ export default function App() {
       <RouteAuthorsModal visible={authorsVisible} onClose={() => setAuthorsVisible(false)} />
 
       <PageFooter />
-      <StatusBar style="auto" />
+      <StatusBar style="light" />
     </ScrollView>
   );
 }
